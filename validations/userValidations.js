@@ -67,15 +67,7 @@ const register = [
   optionalImage('imageData'),
 ];
 
-const login = [
-  email()
-    .bail()
-    .custom(async (value) => {
-      if (!(await users.emailExists(value))) throw new Error('No hay una cuenta registrada con este correo.');
-      return true;
-    }),
-  body('password').notEmpty().withMessage('La contraseña es obligatoria.'),
-];
+const login = [email(), body('password').notEmpty().withMessage('La contraseña es obligatoria.')];
 
 const profile = [
   personName('firstName', 'nombre'),

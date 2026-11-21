@@ -91,17 +91,17 @@ test('registro válido con foto GIF y correo repetido rechazado', async () => {
   assert.match(again.body.errors.email, /Ya existe/);
 });
 
-test('login: correo registrado y contraseña correcta', async () => {
+test('login: no revela si el correo está registrado', async () => {
   let r = await post('/api/account/login', { email: '', password: '' });
   assert.equal(r.status, 400);
   assert.match(r.body.errors.email, /obligatorio/);
   assert.match(r.body.errors.password, /obligatoria/);
-  r = await post('/api/account/login', { email: 'nadie@example.test', password: 'Algo#1234' });
-  assert.equal(r.status, 400);
-  assert.match(r.body.errors.email, /No hay una cuenta/);
-  r = await post('/api/account/login', { email: valid.email, password: 'Incorrecta#1' });
-  assert.equal(r.status, 401);
-  assert.match(r.body.errors.password, /no es correcta/);
+  const sinCuenta = await post('/api/account/login', { email: 'nadie@example.test', password: 'Algo#1234' });
+  const claveMala = await post('/api/account/login', { email: valid.email, password: 'Incorrecta#1' });
+  assert.equal(sinCuenta.status, 401);
+  assert.equal(claveMala.status, 401);
+  assert.equal(sinCuenta.body.error, 'El correo o la contraseña no son correctos.');
+  assert.deepEqual(sinCuenta.body, claveMala.body);
   r = await post('/api/account/login', { email: 'LAURA@example.test', password: valid.password });
   assert.equal(r.status, 200);
 });

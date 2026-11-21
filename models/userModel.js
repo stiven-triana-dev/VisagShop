@@ -8,6 +8,7 @@ const dataDir = path.resolve(
 );
 const file = path.join(dataDir, 'users.json');
 const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SIN_USUARIO = `scrypt$${'0'.repeat(32)}$${'0'.repeat(128)}`;
 function all() {
   const result = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!Array.isArray(result)) throw new Error('JSON de usuarios inválido');
@@ -94,24 +95,18 @@ function register(fields) {
   return publicUser(user);
 }
 function checkPassword(user, password) {
-  if (
-    !user ||
-    typeof password !== 'string' ||
-    !password ||
-    password.length > rules.PASSWORD_MAX ||
-    typeof user.password !== 'string'
-  )
-    return false;
-  const [algo, salt, stored] = user.password.split('$');
+  if (typeof password !== 'string' || !password || password.length > rules.PASSWORD_MAX) return false;
+  const saved = user && typeof user.password === 'string' ? user.password : SIN_USUARIO;
+  const [algo, salt, stored] = saved.split('$');
   if (algo !== 'scrypt' || !/^[0-9a-f]{32}$/.test(salt) || !/^[0-9a-f]{128}$/.test(stored)) return false;
-  return crypto.timingSafeEqual(crypto.scryptSync(password, salt, 64), Buffer.from(stored, 'hex'));
+  const same = crypto.timingSafeEqual(crypto.scryptSync(password, salt, 64), Buffer.from(stored, 'hex'));
+  return same && saved !== SIN_USUARIO;
 }
 function authenticate(email, password) {
   const normalized = normalizeEmail(email);
   if (!validEmail.test(normalized) || typeof password !== 'string' || password.length > rules.PASSWORD_MAX)
     return null;
-  const user = all().find((x) => x.email === normalized);
-  if (!user || typeof user.password !== 'string') return null;
+  const user = all().find((x) => x.email === normalized) || null;
   return checkPassword(user, password) ? publicUser(user) : null;
 }
 function find(id) {

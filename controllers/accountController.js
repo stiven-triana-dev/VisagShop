@@ -31,8 +31,8 @@ async function login(req, res) {
     if (!user)
       return res.status(401).json({
         ok: false,
-        error: 'La contraseña no es correcta.',
-        errors: { password: 'La contraseña no es correcta.' },
+        error: 'El correo o la contraseña no son correctos.',
+        errors: { password: 'El correo o la contraseña no son correctos.' },
       });
     const remember = req.body.remember === true || req.body.remember === 'on';
     await session.login(req, res, user, remember);
