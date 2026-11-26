@@ -1,5 +1,6 @@
 'use strict';
 const model = require('../models/activeProducts');
+const { sizeTable } = require('../models/sizeGuide');
 const money = (value) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(
     value,
@@ -25,6 +26,7 @@ module.exports = {
       product,
       money,
       pageScript: 'detail.js',
+      ...(product?.categoria === 'Zapatos' ? { pageStyle: 'guia-tallas.css', sizeTable } : {}),
     });
   },
   productCart: render('products/cart', 'Finalizar compra | VisagShop', {
@@ -50,7 +52,7 @@ module.exports = {
     pageStyle: 'guia-tallas.css',
     metaDescription:
       'Cómo medir tu pie en casa y tabla de tallas de zapatos de VisagShop: Colombia, Estados Unidos, Europa y centímetros.',
-    sizeTables: require('../models/sizeGuide').sizeTables,
+    sizeTable,
   }),
   notFound(req, res) {
     res.status(404).render('404', { pageTitle: 'Página no encontrada | VisagShop' });

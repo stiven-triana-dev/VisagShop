@@ -20,6 +20,19 @@
   const sizes = document.getElementById('tallas');
   const sizeField = document.getElementById('bloque-tallas');
   add.disabled = true;
+  const guide = document.getElementById('guia-tallas');
+  const guideLink = document.querySelector('[data-size-guide]');
+  if (guide && guideLink && typeof guide.showModal === 'function') {
+    guideLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      guide.showModal();
+    });
+    guide.querySelector('[data-close-guide]').addEventListener('click', () => guide.close());
+    guide.addEventListener('click', (event) => {
+      if (event.target === guide) guide.close();
+    });
+    guide.addEventListener('close', () => guideLink.focus());
+  }
   function error(message) {
     document.getElementById('nombre').textContent = 'PRODUCTO NO ENCONTRADO';
     document.getElementById('precio').textContent = '';

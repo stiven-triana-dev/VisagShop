@@ -1,6 +1,7 @@
 'use strict';
 const express = require('express');
 const products = require('../models/activeProducts');
+const { sizeTable } = require('../models/sizeGuide');
 const admin = require('../controllers/adminController');
 const requireAdmin = require('../middleware/adminAuth');
 const sameOrigin = require('../middleware/writeOrigin');
@@ -85,6 +86,7 @@ router.get(
       money,
       pageScript: 'detail.js',
       ...productMeta(product),
+      ...(product.categoria === 'Zapatos' ? { pageStyle: 'guia-tallas.css', sizeTable } : {}),
     });
   }),
 );

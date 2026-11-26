@@ -80,35 +80,38 @@ test('cada foto del catálogo tiene su versión WebP y las tarjetas la ofrecen',
   assert.match(html, /srcset="\/img\/w\/p\d{3}-360\.webp 360w, \/img\/w\/p\d{3}\.webp 540w"/);
 });
 
-test('los zapatos se venden en tallas 37 a 43 y enlazan a la guía de tallas', async () => {
+test('los zapatos se venden en tallas 37 a 43 y abren la guía de tallas', async () => {
   const zapatos = (await (await fetch(`${base}/api/products`)).json()).filter(
     (p) => p.categoria === 'Zapatos',
   );
   assert.ok(zapatos.length > 0);
   for (const p of zapatos) assert.deepEqual(p.tallas, ['37', '38', '39', '40', '41', '42', '43'], p.id);
   const zapato = await (await fetch(`${base}/products/${zapatos[0].id}`)).text();
-  assert.match(zapato, /<a class="size-guide-link" href="\/guia-de-tallas">/);
+  assert.match(
+    zapato,
+    /<a class="size-guide-link" href="\/guia-de-tallas" aria-haspopup="dialog" data-size-guide>/,
+  );
+  assert.match(zapato, /<dialog class="size-dialog" id="guia-tallas" aria-labelledby="guia-titulo">/);
+  assert.match(zapato, /href="\/css\/guia-tallas\.css/);
   const jean = await (await fetch(`${base}/products/p042`)).text();
-  assert.doesNotMatch(jean, /size-guide-link/);
+  assert.doesNotMatch(jean, /size-guide-link|size-dialog|guia-tallas\.css/);
 });
 
-test('la guía de tallas explica cómo medir el pie y trae las tablas de hombre y mujer', async () => {
+test('la guía de tallas explica cómo medir el pie y trae la tabla de 37 a 43 en centímetros', async () => {
   const res = await fetch(`${base}/guia-de-tallas`);
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /<h1>Guía de <i>tallas\.<\/i><\/h1>/);
-  assert.equal((html.match(/class="guide-step"/g) || []).length, 3);
-  assert.equal((html.match(/<svg [^>]*role="img"/g) || []).length, 3);
-  assert.match(html, /<caption>Hombre<\/caption>/);
-  assert.match(html, /<caption>Mujer<\/caption>/);
-  assert.match(html, /<th scope="row">34<\/th><td>4\.5 - 5<\/td><td>35<\/td><td>22 cm<\/td>/);
-  assert.match(
-    html,
-    /43<span class="sr-only"> \(la vendemos\)<\/span><\/th><td>10\.5 - 11<\/td><td>45<\/td><td>29 cm<\/td>/,
+  assert.match(html, /<h2 id="guia-titulo">Encuentra tu talla <i>ideal\.<\/i><\/h2>/);
+  assert.equal((html.match(/<svg [^>]*role="img"/g) || []).length, 2);
+  assert.match(html, /class="guide-card-brand">\s*<img src="\/img\/logo-visagshop\.png"/);
+  assert.equal((html.match(/<ol class="guide-card-steps">/g) || []).length, 1);
+  const filas = [...html.matchAll(/<th scope="row">(\d+)<\/th><td>([\d,]+) cm<\/td>/g)].map(
+    (m) => `${m[1]}=${m[2]}`,
   );
-  assert.equal((html.match(/class="is-sold"/g) || []).length, 8);
-  assert.match(html, /href="\/css\/guia-tallas\.css/);
-  const footer = await (await fetch(`${base}/`)).text();
-  assert.match(footer, /<a href="\/guia-de-tallas">Guía de tallas<\/a>/);
+  assert.deepEqual(filas, ['37=24,1', '38=24,9', '39=25,4', '40=26,4', '41=27,2', '42=27,9', '43=28,7']);
+  assert.match(html, /<strong>Recomendamos<\/strong> pedir la talla que usas normalmente\./);
+  const inicio = await (await fetch(`${base}/`)).text();
+  assert.match(inicio, /<a href="\/guia-de-tallas">Guía de tallas<\/a>/);
   assert.match(await (await fetch(`${base}/sitemap.xml`)).text(), /\/guia-de-tallas<\/loc>/);
 });

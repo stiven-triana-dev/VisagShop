@@ -5,79 +5,9 @@
   <header class="guide-head">
     <span class="kicker">AYUDA / CALZADO</span>
     <h1>Guía de <i>tallas.</i></h1>
-    <p>Mide tu pie en casa en tres pasos y busca tu talla en la tabla. Vendemos zapatos de la talla <strong>37 a la 43</strong> (talla colombiana).</p>
+    <p>Mide tu pie en casa y busca tu talla en la tabla. Vendemos zapatos de la talla <strong>37 a la 43</strong> (talla colombiana).</p>
   </header>
-
-  <section class="guide-section" aria-labelledby="como-medir">
-    <div class="guide-section-head"><span class="guide-number">01</span><h2 id="como-medir">Cómo medir <i>tu pie</i></h2></div>
-    <ol class="guide-steps">
-      <li class="guide-step">
-        <svg viewBox="0 0 240 150" role="img" aria-labelledby="paso1-t" class="guide-art">
-          <title id="paso1-t">Pie de lado sobre una hoja en el suelo, con el talón pegado a la pared</title>
-          <defs><pattern id="rayas" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" class="art-hatch"/></pattern></defs>
-          <rect x="18" y="14" width="22" height="116" fill="url(#rayas)" class="art-wall"/>
-          <rect x="40" y="124" width="184" height="6" class="art-paper"/>
-          <line x1="10" y1="130" x2="232" y2="130" class="art-floor"/>
-          <path d="M46 20 L44 100 Q42 123 64 124 L188 124 Q206 123 204 113 Q200 103 178 101 Q140 97 112 79 Q100 69 98 20" class="art-foot"/>
-          <text x="22" y="10" class="art-label">PARED</text>
-          <text x="186" y="145" class="art-label">HOJA</text>
-        </svg>
-        <div><span class="guide-step-number">PASO 1</span><h3>Pon una hoja contra la pared</h3><p>Pega una hoja de papel al suelo, junto a la pared. Párate sobre ella con el talón tocando la pared.</p></div>
-      </li>
-      <li class="guide-step">
-        <svg viewBox="0 0 240 150" role="img" aria-labelledby="paso2-t" class="guide-art">
-          <title id="paso2-t">Lápiz recto marcando en la hoja el punto donde termina el dedo gordo</title>
-          <rect x="18" y="14" width="22" height="116" fill="url(#rayas)" class="art-wall"/>
-          <rect x="40" y="124" width="184" height="6" class="art-paper"/>
-          <line x1="10" y1="130" x2="232" y2="130" class="art-floor"/>
-          <path d="M46 20 L44 100 Q42 123 64 124 L188 124 Q206 123 204 113 Q200 103 178 101 Q140 97 112 79 Q100 69 98 20" class="art-foot"/>
-          <rect x="203" y="40" width="10" height="72" class="art-pencil"/>
-          <path d="M203 112 L208 124 L213 112 Z" class="art-pencil-tip"/>
-          <circle cx="208" cy="127" r="3" class="art-mark"/>
-          <text x="22" y="10" class="art-label">PARED</text>
-          <text x="164" y="34" class="art-label">RECTO</text>
-        </svg>
-        <div><span class="guide-step-number">PASO 2</span><h3>Marca donde termina el dedo gordo</h3><p>Con un lápiz, haz una marca justo en la punta del dedo más largo. Mantén el lápiz recto, sin inclinarlo hacia el pie.</p></div>
-      </li>
-      <li class="guide-step">
-        <svg viewBox="0 0 240 150" role="img" aria-labelledby="paso3-t" class="guide-art">
-          <title id="paso3-t">Hoja vista desde arriba con la medida en centímetros desde la pared hasta la marca</title>
-          <rect x="60" y="8" width="120" height="122" class="art-paper"/>
-          <rect x="50" y="130" width="140" height="14" fill="url(#rayas)" class="art-wall"/>
-          <path d="M120 128 C98 128 95 104 98 86 C101 68 95 50 101 37 C106 27 128 25 133 36 C139 50 137 70 139 88 C142 108 142 128 120 128 Z" class="art-foot"/>
-          <circle cx="112" cy="28" r="5" class="art-toe"/><circle cx="124" cy="27" r="4" class="art-toe"/><circle cx="133" cy="30" r="3.5" class="art-toe"/>
-          <line x1="66" y1="20" x2="174" y2="20" class="art-mark-line"/>
-          <line x1="196" y1="20" x2="196" y2="130" class="art-dimension"/>
-          <path d="M191 27 L196 20 L201 27 M191 123 L196 130 L201 123" class="art-dimension"/>
-          <text x="204" y="80" class="art-label art-big">cm</text>
-          <text x="64" y="16" class="art-label">MARCA</text>
-        </svg>
-        <div><span class="guide-step-number">PASO 3</span><h3>Mide de la pared a la marca</h3><p>Mide en centímetros desde el borde de la hoja que toca la pared hasta tu marca. Ese número es el largo de tu pie: búscalo en la tabla.</p></div>
-      </li>
-    </ol>
-    <p class="guide-tip"><strong>Consejo:</strong> mide los dos pies y usa la medida del más largo. Si quedas entre dos tallas, elige la mayor.</p>
-  </section>
-
-  <section class="guide-section" aria-labelledby="tabla-tallas">
-    <div class="guide-section-head"><span class="guide-number">02</span><h2 id="tabla-tallas">Tabla de <i>tallas</i></h2></div>
-    <p class="guide-legend"><span class="guide-dot" aria-hidden="true"></span>Tallas que vendemos en VisagShop (37 a 43)</p>
-    <div class="guide-tables">
-      <% sizeTables.forEach((table) => { %>
-      <div class="guide-table-wrap">
-        <table class="guide-table">
-          <caption><%= table.name %></caption>
-          <thead><tr><th scope="col">Colombia</th><th scope="col">Estados Unidos</th><th scope="col">Europa</th><th scope="col">Centímetros</th></tr></thead>
-          <tbody>
-          <% table.rows.forEach((row) => { %>
-            <tr<% if (row.sold) { %> class="is-sold"<% } %>><th scope="row"><% if (row.sold) { %><span class="guide-dot" aria-hidden="true"></span><% } %><%= row.co %><% if (row.sold) { %><span class="sr-only"> (la vendemos)</span><% } %></th><td><%= row.us %></td><td><%= row.eu %></td><td><%= row.cm %> cm</td></tr>
-          <% }) %>
-          </tbody>
-        </table>
-      </div>
-      <% }) %>
-    </div>
-  </section>
-
+  <%- include("partials/sizeGuideCard") %>
   <section class="guide-help" aria-labelledby="ayuda-talla">
     <div><h2 id="ayuda-talla">¿Dudas con tu <i>talla?</i></h2><p>Escríbenos con la medida de tu pie y te ayudamos a elegir.</p></div>
     <div class="guide-actions"><a class="btn btn-dark" href="/products?categoria=Zapatos">VER ZAPATOS <span>↗</span></a><a class="btn btn-outline-dark" href="https://wa.me/message/MWVYODQ6ZZILP1" target="_blank" rel="noopener noreferrer">ESCRIBIR POR WHATSAPP <span>↗</span></a></div>

@@ -1,0 +1,62 @@
+<article class="guide-card" aria-labelledby="guia-titulo">
+  <header class="guide-card-head">
+    <span class="kicker">GUÍA DE TALLAS / CALZADO</span>
+    <h2 id="guia-titulo">Encuentra tu talla <i>ideal.</i></h2>
+  </header>
+  <div class="guide-card-body">
+    <div class="guide-card-how">
+      <div class="guide-card-art">
+        <svg viewBox="0 0 150 210" role="img" aria-labelledby="arte-largo" class="guide-art">
+          <title id="arte-largo">Pie visto desde arriba con la medida del largo, del talón a la punta del dedo más largo</title>
+          <line x1="30" y1="22" x2="118" y2="22" class="art-mark-line"/>
+          <path d="M28 6 L40 24" class="art-pencil-line"/>
+          <path d="M80 190 C58 190 54 160 57 136 C60 112 52 84 58 64 C63 46 88 42 95 58 C102 76 98 104 101 132 C104 160 104 190 80 190 Z" class="art-foot"/>
+          <circle cx="71" cy="40" r="7" class="art-toe"/><circle cx="85" cy="36" r="5.5" class="art-toe"/><circle cx="96" cy="40" r="4.5" class="art-toe"/><circle cx="104" cy="47" r="4" class="art-toe"/><circle cx="109" cy="56" r="3.5" class="art-toe"/>
+          <rect x="36" y="194" width="88" height="6" class="art-base"/>
+          <line x1="20" y1="22" x2="20" y2="194" class="art-dimension"/>
+          <path d="M15 30 L20 22 L25 30 M15 186 L20 194 L25 186" class="art-dimension"/>
+          <text x="13" y="150" class="art-label" transform="rotate(-90 13 150)">LARGO DEL PIE</text>
+        </svg>
+        <svg viewBox="0 0 240 210" role="img" aria-labelledby="arte-lapiz" class="guide-art">
+          <title id="arte-lapiz">Pie de lado contra la pared con el lápiz recto marcando la punta del dedo; con el lápiz inclinado la medida sale mal</title>
+          <defs><pattern id="vs-rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="art-hatch"/></pattern></defs>
+          <rect x="196" y="98" width="16" height="92" fill="url(#vs-rayas)" class="art-wall"/>
+          <rect x="22" y="184" width="174" height="6" class="art-base"/>
+          <path d="M192 104 L194 166 Q196 182 176 183 L78 183 Q60 182 62 172 Q66 162 86 160 Q120 156 146 140 Q156 132 156 104" class="art-foot"/>
+          <rect x="49" y="114" width="9" height="58" class="art-pencil"/>
+          <path d="M49 172 L53.5 182 L58 172 Z" class="art-pencil-tip"/>
+          <path d="M40 118 l6 7 l12 -14" class="art-ok"/>
+          <line x1="22" y1="200" x2="196" y2="200" class="art-dimension"/>
+          <text x="86" y="209" class="art-label">CENTÍMETROS</text>
+          <rect x="138" y="36" width="10" height="44" class="art-pencil art-wrong" transform="rotate(-38 143 58)"/>
+          <path d="M150 24 L178 52 M178 24 L150 52" class="art-x"/>
+          <path d="M208 20 L210 56 Q211 66 200 66 L176 66 Q168 65 170 60 Q172 55 182 54 Q196 52 198 20" class="art-foot art-small"/>
+          <rect x="166" y="66" width="56" height="4" class="art-base"/>
+          <text x="20" y="96" class="art-label">LÁPIZ RECTO</text>
+        </svg>
+      </div>
+      <div class="guide-card-brand">
+        <img src="/img/logo-visagshop.png" alt="" width="64" height="64" loading="lazy">
+        <span class="brand-wordmark">VISAG<span>SHOP</span><small>ROPA URBANA / COLOMBIA</small></span>
+      </div>
+      <h3>Mide tu pie así</h3>
+      <ol class="guide-card-steps">
+        <li>Pon una hoja de papel en el piso, contra la pared, y párate sobre ella con el talón tocando la pared.</li>
+        <li>Con un lápiz recto, marca dónde llega tu dedo más largo y mide desde el talón hasta la marca.</li>
+        <li>Busca esa medida en centímetros en la tabla y encuentra tu talla.</li>
+      </ol>
+    </div>
+    <div class="guide-card-table">
+      <table class="guide-table">
+        <caption class="sr-only">Talla colombiana y largo del pie en centímetros</caption>
+        <thead><tr><th scope="col">Talla</th><th scope="col">Largo del pie</th></tr></thead>
+        <tbody>
+        <% sizeTable.forEach((row) => { %>
+          <tr><th scope="row"><%= row.size %></th><td><%= row.cm %> cm</td></tr>
+        <% }) %>
+        </tbody>
+      </table>
+      <p class="guide-card-advice"><strong>Recomendamos</strong> pedir la talla que usas normalmente.</p>
+    </div>
+  </div>
+</article>
