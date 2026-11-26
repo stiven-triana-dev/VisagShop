@@ -205,6 +205,7 @@ async function initialize() {
     }
     await runOnce('catalog-fill-2026-11', transaction, () => fillCatalogGaps(transaction));
     await runOnce('descriptions-2026-11', transaction, () => fillDescriptions(transaction));
+    await runOnce('shoe-sizes-2026-11', transaction, () => fillCatalogGaps(transaction));
     await syncSequence(transaction);
   });
 }

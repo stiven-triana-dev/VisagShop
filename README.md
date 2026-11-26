@@ -44,7 +44,8 @@ El proyecto se desarrolló como práctica de arquitectura web con **Node.js, Exp
 | Área | Funciones incluidas |
 | --- | --- |
 | **Catálogo** | Productos por categoría, buscador (`/products?q=`), orden por nombre/precio y favoritos locales. |
-| **Fichas** | Fotografías, referencias, precio, tallas y colores. |
+| **Fichas** | Fotografías, referencias, precio, tallas y colores. Los zapatos enlazan a la guía de tallas. |
+| **Guía de tallas** | Página `/guia-de-tallas`: cómo medir el pie en tres pasos, con dibujos propios en SVG, y tablas de hombre y mujer (Colombia, Estados Unidos, Europa y centímetros). |
 | **Carrito** | Cantidades, selección de talla, subtotal y ficha descargable con fotos. |
 | **Pedidos** | Cada compra se guarda en la base con un número (VS-1001…) y se envía por WhatsApp. El administrador los gestiona en `/admin/orders` (estados: nuevo, confirmado, enviado, entregado, cancelado) y el cliente con cuenta los ve en su perfil. |
 | **Pago solicitado** | Contraentrega, Nequi o tarjeta por enlace enviado por la tienda; **sin cobro integrado**. |
@@ -53,7 +54,7 @@ El proyecto se desarrolló como práctica de arquitectura web con **Node.js, Exp
 | **Persistencia** | PostgreSQL con Sequelize (tablas relacionadas); JSON local como alternativa de desarrollo. |
 | **Asistente con IA** | Burbuja de chat de [VisagAssist](https://github.com/stiven-triana-dev/VisagAssist) (servicio en Python): responde sobre productos, tallas y precios; al cliente con sesión, sobre sus pedidos; y en el panel, sobre pedidos pendientes y ventas. El servidor de VisagShop firma quién pregunta (JWT HS256), así nadie puede ver pedidos ajenos. |
 
-El catálogo inicial incluye **108 referencias y 108 fotografías**, todas con precio. Los tenis aún no tienen tallas cargadas; se confirman con la tienda.
+El catálogo inicial incluye **108 referencias y 108 fotografías**, todas con precio. Los zapatos se venden en tallas 37 a 43 (talla colombiana).
 
 ## Tecnologías
 
@@ -168,6 +169,7 @@ La URL de comprobación del servicio es `/health`.
 | `/` | Inicio y catálogo. |
 | `/products` | Listado de productos y buscador (`?q=texto&categoria=Gorras`). |
 | `/products/:id` | Detalle de producto. |
+| `/guia-de-tallas` | Cómo medir el pie y tabla de tallas de zapatos. |
 | `/productCart` | Carrito y solicitud de compra. |
 | `/register`, `/login` | Registro y acceso. |
 | `/profile` | Área privada de cliente. |
@@ -205,6 +207,8 @@ Las pruebas con `node:test` y GitHub Actions me salvaron varias veces: corren en
 Al hacer VisagStock (el inventario de la tienda) noté que el nombre de VisagShop no se veía igual en todas las páginas. En la página de pago salía «VISAG» en negro, «SHOP» en azul y debajo «ROPA URBANA / COLOMBIA», pero en el resto de la tienda salía todo en negro. Pasaba porque fui agregando hojas de estilo nuevas (`modern.css` y `atelier.css`) encima de la original, y una de ellas volvía negro el «SHOP». Lo unifiqué con el diseño de la página de pago en el encabezado y en el pie de página. Aprendí a medir los estilos en la página publicada y no solo leer los archivos, porque con varias hojas de estilo lo que manda es la última regla que se aplica.
 
 Después hice VisagQA, un repositorio con pruebas de punta a punta que usan la tienda como un cliente, y esas pruebas encontraron dos errores que se me habían pasado. El primero: el detalle de cada producto todavía decía «VISAGSHOP / STREETWEAR COLLECTION», aunque en el Sprint 7 había cambiado los letreros a «ropa urbana»; ahora dice «VISAGSHOP / COLECCIÓN URBANA». El segundo era de seguridad: al iniciar sesión, la tienda respondía «No hay una cuenta registrada con este correo» o «La contraseña no es correcta» según el caso, y con eso cualquiera podía averiguar qué correos tienen cuenta. Ahora los dos casos responden lo mismo: «El correo o la contraseña no son correctos.». Al arreglarlo noté algo más: cuando el correo no existía, el servidor respondía más rápido porque se saltaba la comprobación de la contraseña, y midiendo ese tiempo también se podía adivinar. Por eso, aunque el correo no exista, ahora se compara la contraseña contra una clave ficticia y la respuesta tarda lo mismo.
+
+Los zapatos se publicaron sin tallas, y VisagStock los mostraba con talla «Única». Al agregar las tallas 37 a 43 tuve que pensar en lo que ya estaba en línea: la base de producción no se vuelve a cargar desde `data/products.json`, así que agregué un paso en `database/setup.js` que, una sola vez, les pone las tallas a los zapatos que todavía no tienen. Además, en VisagStock ya había 5 pares registrados como «Única». Si agregaba las tallas sin más, esas unidades quedaban escondidas, porque el inventario solo muestra las tallas que el producto tiene. Lo ensayé primero en una copia local: ajustar «Única» a 0, publicar las tallas y registrar los pares en su talla real, así el kárdex muestra cada paso. También hice la guía de tallas; tomé la idea de otra tienda, pero dibujé las ilustraciones desde cero con los colores y las letras de VisagShop, porque copiar sus imágenes no era correcto.
 
 ## Posibles mejoras futuras
 

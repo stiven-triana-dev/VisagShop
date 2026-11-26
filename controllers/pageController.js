@@ -46,6 +46,12 @@ module.exports = {
       date,
     });
   },
+  sizeGuide: render('sizeGuide', 'Guía de tallas | VisagShop', {
+    pageStyle: 'guia-tallas.css',
+    metaDescription:
+      'Cómo medir tu pie en casa y tabla de tallas de zapatos de VisagShop: Colombia, Estados Unidos, Europa y centímetros.',
+    sizeTables: require('../models/sizeGuide').sizeTables,
+  }),
   notFound(req, res) {
     res.status(404).render('404', { pageTitle: 'Página no encontrada | VisagShop' });
   },

@@ -58,6 +58,7 @@ app.use((req, res, next) => {
   res.locals.isCheckout = false;
   res.locals.isAdmin = false;
   res.locals.pageScript = '';
+  res.locals.pageStyle = '';
   res.locals.pageTitle = 'VisagShop';
   res.locals.whatsappNumber = whatsappNumber(process.env.WHATSAPP_NUMBER);
   res.locals.assistantEnabled = assistant.enabled();
@@ -154,6 +155,7 @@ app.get(
     const urls = [
       '/',
       '/products',
+      '/guia-de-tallas',
       ...products.categories.map((c) => `/products?categoria=${encodeURIComponent(c)}`),
       ...(await products.all()).map((p) => `/products/${encodeURIComponent(p.id)}`),
     ];

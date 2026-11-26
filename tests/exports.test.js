@@ -127,8 +127,8 @@ test('robots.txt y sitemap.xml para buscadores', async () => {
   const xml = await res.text();
   assert.equal(
     (xml.match(/<loc>/g) || []).length,
-    2 + 6 + 108,
-    'inicio, colección, 6 categorías y 108 productos',
+    3 + 6 + 108,
+    'inicio, colección, guía de tallas, 6 categorías y 108 productos',
   );
   assert.ok(xml.includes(`<loc>${base}/products/p042</loc>`));
   assert.ok(xml.includes(`<loc>${base}/products?categoria=Gorras</loc>`));

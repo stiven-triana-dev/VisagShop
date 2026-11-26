@@ -8,6 +8,7 @@ const wrap = require('../middleware/asyncHandler');
 router.get('/', wrap(pages.home));
 router.get('/productDetail', wrap(pages.productDetail));
 router.get('/productCart', wrap(pages.productCart));
+router.get('/guia-de-tallas', wrap(pages.sizeGuide));
 router.get('/register', onlyGuest, wrap(pages.register));
 router.get('/login', onlyGuest, wrap(pages.login));
 router.get('/recover', onlyGuest, wrap(pages.recover));

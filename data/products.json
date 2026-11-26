@@ -22,7 +22,15 @@
   "nombre": "Adidas · Negro y blanco",
   "categoria": "Zapatos",
   "precio": 220000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p098.jpg",
   "colores": [
    "Negro",
@@ -108,7 +116,15 @@
   "nombre": "Jordan · Gris y blanco",
   "categoria": "Zapatos",
   "precio": 280000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p099.jpg",
   "colores": [
    "Gris",
@@ -194,7 +210,15 @@
   "nombre": "Jordan · Blanco",
   "categoria": "Zapatos",
   "precio": 280000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p100.jpg",
   "colores": [
    "Blanco"
@@ -278,7 +302,15 @@
   "nombre": "Jordan · Negro",
   "categoria": "Zapatos",
   "precio": 280000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p101.jpg",
   "colores": [
    "Negro"
@@ -363,7 +395,15 @@
   "nombre": "New Balance · Gris y blanco",
   "categoria": "Zapatos",
   "precio": 250000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p102.jpg",
   "colores": [
    "Gris",
@@ -452,7 +492,15 @@
   "nombre": "Nike · Negro",
   "categoria": "Zapatos",
   "precio": 230000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p103.jpg",
   "colores": [
    "Negro"
@@ -539,7 +587,15 @@
   "nombre": "Nike · Verde y blanco",
   "categoria": "Zapatos",
   "precio": 230000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p104.jpg",
   "colores": [
    "Verde",
@@ -629,7 +685,15 @@
   "nombre": "Nike · Blanco 01",
   "categoria": "Zapatos",
   "precio": 230000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p105.jpg",
   "colores": [
    "Blanco"
@@ -704,7 +768,15 @@
   "nombre": "Nike · Blanco 02",
   "categoria": "Zapatos",
   "precio": 230000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p106.jpg",
   "colores": [
    "Blanco"
@@ -778,7 +850,15 @@
   "nombre": "Nike · Café y blanco",
   "categoria": "Zapatos",
   "precio": 230000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p107.jpg",
   "colores": [
    "Café",
@@ -835,7 +915,15 @@
   "nombre": "Nike · Gris y negro",
   "categoria": "Zapatos",
   "precio": 230000,
-  "tallas": [],
+  "tallas": [
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43"
+  ],
   "imagen": "/img/p108.jpg",
   "colores": [
    "Gris",

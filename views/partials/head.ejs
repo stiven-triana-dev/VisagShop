@@ -28,6 +28,7 @@
   <% if (isAdmin) { %><link rel="stylesheet" href="/css/admin.css?v=<%= assetVersion %>"><% } %>
   <link rel="stylesheet" href="/css/sprint4.css?v=<%= assetVersion %>">
   <link rel="stylesheet" href="/css/sprint5.css?v=<%= assetVersion %>">
+  <% if (pageStyle) { %><link rel="stylesheet" href="/css/<%= pageStyle %>?v=<%= assetVersion %>"><% } %>
   <script src="/js/site.js?v=<%= assetVersion %>" defer></script>
   <script src="/js/validation.js?v=<%= assetVersion %>" defer></script>
   <% if (pageScript) { %><script src="/js/<%= pageScript %>?v=<%= assetVersion %>" defer></script><% } %>
