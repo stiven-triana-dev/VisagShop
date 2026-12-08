@@ -14,6 +14,7 @@ const definitions = [
   require('./productColor'),
   require('./user'),
   require('./session'),
+  require('./passwordReset'),
   require('./order'),
   require('./orderItem'),
 ];

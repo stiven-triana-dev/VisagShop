@@ -12,6 +12,7 @@ router.get('/guia-de-tallas', wrap(pages.sizeGuide));
 router.get('/register', onlyGuest, wrap(pages.register));
 router.get('/login', onlyGuest, wrap(pages.login));
 router.get('/recover', onlyGuest, wrap(pages.recover));
+router.get('/reset-password', onlyGuest, pages.resetPassword);
 router.get('/profile', onlyCustomer, wrap(pages.profile));
 router.get('/cuenta', onlyCustomer, (req, res) => res.redirect(302, '/profile'));
 module.exports = router;

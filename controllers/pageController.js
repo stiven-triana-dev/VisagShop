@@ -36,6 +36,11 @@ module.exports = {
   register: render('users/register', 'Registro | VisagShop', { pageScript: 'auth.js' }),
   login: render('users/login', 'Ingresar | VisagShop', { pageScript: 'auth.js' }),
   recover: render('users/recover', 'Recuperar contraseña | VisagShop', { pageScript: 'auth.js' }),
+  resetPassword(req, res) {
+    res.set('Cache-Control', 'no-store');
+    res.set('Referrer-Policy', 'no-referrer');
+    res.render('users/resetPassword', { pageTitle: 'Nueva contraseña | VisagShop', pageScript: 'auth.js' });
+  },
   async profile(req, res) {
     const { money: formatMoney, date } = require('./orderController');
     const orders = await require('../models/activeOrders').listByUser(req.customer.id);

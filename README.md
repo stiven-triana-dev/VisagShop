@@ -21,7 +21,7 @@ VisagShop es la tienda en línea de mi negocio de ropa urbana en Lebrija (Santan
 
 Es el proyecto con el que aprendí desarrollo web completo: rutas y vistas con Express y EJS, una base de datos relacional, cuentas con sesiones seguras, validaciones y publicación en la nube.
 
-> **Lo que hace y lo que no.** La tienda guarda el pedido y lo envía por WhatsApp; **no cobra en línea**. El pago (contraentrega, Nequi o enlace de tarjeta) y el envío se acuerdan con la tienda. La recuperación de contraseña por correo todavía no existe.
+> **Lo que hace y lo que no.** La tienda guarda el pedido y lo envía por WhatsApp; **no cobra en línea**. El pago (contraentrega, Nequi o enlace de tarjeta) y el envío se acuerdan con la tienda. Si un cliente olvida su contraseña, la recupera con un enlace que le llega al correo.
 
 ## Pruébalo
 
@@ -47,6 +47,7 @@ Las capturas son de mi copia local, con datos de demostración y sin datos de cl
 | **Carrito** | Talla, cantidades, subtotal y una ficha descargable con fotos. |
 | **Pedidos** | Cada pedido se guarda con un número (VS-1001…) antes de abrir WhatsApp. El precio lo calcula el servidor, no el navegador. En `/admin/orders` cambio su estado (nuevo, confirmado, enviado, entregado, cancelado), y el cliente con cuenta los ve en su perfil. |
 | **Cuentas** | Registro, inicio y cierre de sesión, «recordarme», perfil y cambio de contraseña. |
+| **Recuperar la contraseña** | En «Recuperar acceso» el cliente escribe su correo y recibe un enlace que sirve una sola vez y vence en 30 minutos. Al elegir la contraseña nueva se cierran sus sesiones en todos los dispositivos. |
 | **Panel** | Crear, ver, editar y eliminar productos, con validación de las imágenes. |
 | **Asistente con IA** | La burbuja de chat de [VisagAssist](https://github.com/stiven-triana-dev/VisagAssist) responde sobre productos, tallas y precios, y al cliente con sesión, sobre sus propios pedidos. El servidor de VisagShop firma quién pregunta (JWT HS256), así nadie puede ver pedidos ajenos. |
 
@@ -88,7 +89,7 @@ En [la documentación de arquitectura](docs/ARQUITECTURA.md) explico las carpeta
 | Qué | Archivo |
 | --- | --- |
 | Diagrama entidad-relación | [`docs/sprint6/DER-VisagShop.pdf`](docs/sprint6/DER-VisagShop.pdf) |
-| Estructura (12 tablas) | [`database/structure.sql`](database/structure.sql) |
+| Estructura (13 tablas) | [`database/structure.sql`](database/structure.sql) |
 | Datos | [`database/data.sql`](database/data.sql) (se regenera con `npm run db:data-sql`) |
 | Configuración y modelos de Sequelize | [`database/config/`](database/config/config.js), [`database/models/`](database/models/index.js) |
 | Retrospectiva | [`retro.md`](retro.md) |
@@ -146,6 +147,8 @@ npm run format      # Prettier (format:check solo revisa)
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Usuario y contraseña del panel. |
 | `WHATSAPP_NUMBER` | El número que recibe los pedidos (opcional). |
 | `VISAGASSIST_URL` / `VISAGASSIST_SECRETO` | Dirección del asistente y el secreto compartido para firmar quién pregunta. Sin ellas, la burbuja no aparece. |
+| `BREVO_API_KEY` / `MAIL_FROM` | La llave de la API de Brevo y el remitente verificado en Brevo, para enviar el correo de recuperación. Sin ellas no se envía nada; en local el enlace sale en la consola. |
+| `PUBLIC_URL` | La dirección pública de la tienda para armar el enlace del correo. En Render no hace falta: se usa `RENDER_EXTERNAL_URL`. |
 | `PORT` | Lo pone Render. |
 
 Usa [`.env.example`](.env.example) como guía y nunca subas claves reales a GitHub. La ruta `/health` dice si el servicio está en pie.
@@ -159,6 +162,8 @@ Usa [`.env.example`](.env.example) como guía y nunca subas claves reales a GitH
 | `/guia-de-tallas` | Cómo medir el pie y tabla de tallas |
 | `/productCart` | Carrito y datos de entrega |
 | `/register`, `/login`, `/profile` | Cuentas de cliente |
+| `/recover`, `/reset-password` | Pedir el enlace de recuperación y elegir la contraseña nueva |
+| `POST /api/account/forgot-password`, `POST /api/account/reset-password` | Envía el enlace (responde igual exista o no el correo) y cambia la contraseña con él |
 | `/admin/products`, `/admin/orders` | Panel de productos y pedidos |
 | `POST /api/orders` | Guarda un pedido (el servidor calcula los precios) |
 | `/api/products` | Catálogo en JSON |
@@ -167,9 +172,9 @@ Usa [`.env.example`](.env.example) como guía y nunca subas claves reales a GitH
 
 ## Pruebas
 
-**40 pruebas con `node:test`** en 8 archivos: páginas y rutas, protección del panel, pedidos (precio calculado en el servidor, tallas y cantidades inválidas), validaciones, el importador de precios, las exportaciones y el enlace con el asistente.
+**50 pruebas con `node:test`** en 9 archivos: páginas y rutas, protección del panel, pedidos (precio calculado en el servidor, tallas y cantidades inválidas), validaciones, el importador de precios, las exportaciones, el enlace con el asistente y la recuperación de contraseña. Esas 10 últimas levantan un servidor falso que hace de Brevo, así comprueban el correo que se enviaría sin mandar correos reales: el enlace que sirve una sola vez, el vencido, el inventado, que se cierren las sesiones y que la respuesta no deje saber qué correos tienen cuenta.
 
-Tres de ellas corren contra un **PostgreSQL real**: que `structure.sql` y `data.sql` funcionen, el CRUD con Sequelize y la migración de los datos del esquema anterior. Usan `TEST_DATABASE_URL`, crean bases temporales `visag_test_*` y las borran al terminar. Sin esa variable se saltan. **Nunca uses la base de producción.**
+Tres de ellas corren contra un **PostgreSQL real**: que `structure.sql` y `data.sql` funcionen, el CRUD con Sequelize (incluida la recuperación de contraseña, con dos intentos al mismo tiempo sobre el mismo enlace) y la migración de los datos del esquema anterior. Usan `TEST_DATABASE_URL`, crean bases temporales `visag_test_*` y las borran al terminar. Sin esa variable se saltan. **Nunca uses la base de producción.**
 
 Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tienda desde afuera, como un cliente, con Playwright y Postman. Lo que falta revisar está en [Pruebas y limitaciones](docs/PRUEBAS_Y_LIMITACIONES.md).
 
@@ -183,6 +188,7 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 6. **Validar en el servidor siempre.** El navegador ayuda, pero se puede saltar. Las mismas reglas están en los dos lados.
 7. **Medir en la página publicada.** Con varias hojas de estilo, lo que se ve es la última regla que se aplica, no lo que dice un archivo.
 8. **Pensar en lo que ya está en línea.** Para agregar tallas a los zapatos no bastaba con cambiar el archivo de productos: producción no se vuelve a cargar desde ahí, y VisagStock ya tenía pares registrados como «Única». Lo ensayé primero en una copia local.
+9. **Un enlace de recuperación es una llave.** Lo traté como las sesiones: solo guardo su huella, vence en 30 minutos y se borra con una sola sentencia (`DELETE … RETURNING`), así dos clics al mismo tiempo no lo pueden usar dos veces. Va después del `#` de la dirección, que el navegador nunca manda al servidor, y la página lo quita de la barra apenas lo lee.
 
 ## Problemas que tuve y cómo los resolví
 
@@ -200,10 +206,13 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 | El detalle decía «STREETWEAR COLLECTION» (lo encontró VisagQA). | Se escapó al cambiar los letreros a «ropa urbana». | Ahora dice «VISAGSHOP / COLECCIÓN URBANA». |
 | El inicio de sesión dejaba saber qué correos tienen cuenta (lo encontró VisagQA). | Respondía mensajes distintos, y cuando el correo no existía respondía más rápido. | Un solo mensaje para los dos casos, y la contraseña se compara contra una clave ficticia para que tarde lo mismo. |
 | Los zapatos salían con talla «Única». | Se publicaron sin tallas y producción no se recarga desde `data/products.json`. | Un paso en `database/setup.js` les pone las tallas 37 a 43 una sola vez; los 5 pares de VisagStock se ajustaron a su talla real. |
+| No podía enviar el correo de recuperación desde Render con Gmail. | El plan gratis de Render bloquea la salida por SMTP. | Lo envío por la API de Brevo, que va por HTTPS como cualquier página. |
+| Pedir el enlace con el correo de otra persona dejaba ver si tenía cuenta. | Enviar el correo tarda, así que la respuesta llegaba más tarde cuando el correo existía. | El correo se envía después de responder, y la respuesta es la misma en los dos casos. |
+| Alguien podía cambiar la dirección del enlace del correo. | Armarlo con el `Host` que manda el navegador permite poner otro dominio. | En producción el enlace sale de `PUBLIC_URL` o `RENDER_EXTERNAL_URL`, nunca de la petición. |
 
 ## Lo que falta
 
-- Recuperar la contraseña por correo.
+- Un dominio propio para el correo. Brevo no deja autenticar un remitente de Gmail, así que el mensaje puede caer en spam.
 - Cobrar en línea con una pasarela de pagos.
 
 > **Licencia:** este repositorio no tiene licencia de reutilización. Los nombres, logotipos y fotografías pertenecen a sus titulares; que estén en mi portafolio no autoriza usarlos sin permiso.

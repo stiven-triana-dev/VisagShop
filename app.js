@@ -141,6 +141,7 @@ app.get('/robots.txt', (req, res) => {
         'Disallow: /api/',
         'Disallow: /profile',
         'Disallow: /productCart',
+        'Disallow: /reset-password',
         '',
         `Sitemap: ${res.locals.baseUrl}/sitemap.xml`,
         '',

@@ -144,6 +144,15 @@ function changePassword(id, currentPassword, newPassword, confirmPassword) {
   write(items);
   return true;
 }
+function setPassword(id, password) {
+  checkPasswordRules(password);
+  const items = all(),
+    index = items.findIndex((u) => u.id === id);
+  if (index === -1) throw new Error('No se encontró el usuario.');
+  items[index].password = credential(password);
+  items[index].updatedAt = new Date().toISOString();
+  write(items);
+}
 function exportAll() {
   return all().map(publicUser);
 }
@@ -156,6 +165,7 @@ module.exports = {
   publicUser,
   updateProfile,
   changePassword,
+  setPassword,
   checkPassword,
   emailExists,
 };

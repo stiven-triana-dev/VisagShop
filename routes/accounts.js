@@ -11,6 +11,8 @@ const router = express.Router();
 const wrap = require('../middleware/asyncHandler');
 const loginLimit = limitRequests({ max: 12, windowMs: 15 * 60 * 1000, namespace: 'login' });
 const registerLimit = limitRequests({ max: 5, windowMs: 60 * 60 * 1000, namespace: 'register' });
+const forgotLimit = limitRequests({ max: 5, windowMs: 15 * 60 * 1000, namespace: 'forgot' });
+const resetLimit = limitRequests({ max: 10, windowMs: 15 * 60 * 1000, namespace: 'reset' });
 router.post(
   '/register',
   registerLimit,
@@ -20,6 +22,22 @@ router.post(
   wrap(controller.register),
 );
 router.post('/login', loginLimit, onlyGuest, sameOrigin, validate(rules.login), wrap(controller.login));
+router.post(
+  '/forgot-password',
+  forgotLimit,
+  onlyGuest,
+  sameOrigin,
+  validate(rules.forgot),
+  controller.forgotPassword,
+);
+router.post(
+  '/reset-password',
+  resetLimit,
+  onlyGuest,
+  sameOrigin,
+  validate(rules.reset),
+  wrap(controller.resetPassword),
+);
 router.post('/logout', onlyCustomer, sameOrigin, wrap(controller.logout));
 router.get('/me', wrap(controller.sessionInfo));
 router.get('/profile', onlyCustomer, wrap(controller.profile));

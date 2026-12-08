@@ -98,4 +98,14 @@ const password = [
   sameAs('confirmPassword', 'newPassword', 'Las contraseñas nuevas no coinciden.'),
 ];
 
-module.exports = { register, login, profile, password };
+const forgot = [email()];
+
+const reset = [
+  body('token')
+    .custom((value) => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value))
+    .withMessage('El enlace no es válido. Pide uno nuevo en «Recuperar acceso».'),
+  strongPassword('password'),
+  sameAs('confirm', 'password', 'Las contraseñas no coinciden.'),
+];
+
+module.exports = { register, login, profile, password, forgot, reset };

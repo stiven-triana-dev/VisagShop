@@ -13,7 +13,7 @@
 - El checkout **no procesa pagos**; solo recoge una modalidad para coordinar con la tienda (contraentrega, Nequi o tarjeta a través de un eventual enlace de pago seguro).
 - Los pedidos quedan registrados en la base con número y estado; la confirmación de pago y envío sigue haciéndose por WhatsApp.
 - La ficha visual con fotografías se descarga o comparte aparte; un enlace normal de WhatsApp no puede adjuntar imágenes automáticamente.
-- La recuperación de contraseñas mediante correo no está configurada.
+- La recuperación de contraseña por correo depende de `BREVO_API_KEY` y `MAIL_FROM`; sin dominio propio, el correo puede llegar a spam.
 - En el catálogo de semilla hay productos sin precio visible y sin tallas.
 - Si no se configura `WHATSAPP_NUMBER`, se muestra una alternativa para copiar el mensaje, no un chat precargado al número oficial.
 

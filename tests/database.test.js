@@ -166,6 +166,45 @@ test('CRUD de productos y usuarios con Sequelize', { skip }, async () => {
   assert.equal(await users.authenticate('ana@example.test', 'Clave-segura-1'), null);
   assert.equal((await users.authenticate('ana@example.test', 'Clave-segura-2')).firstName, 'Ana M.');
 
+  const resets = require('../database/repositories/passwordResets');
+  const { Session, PasswordReset } = require('../database/models').models;
+  await Session.create({
+    tokenHash: 'f'.repeat(64),
+    userId: user.id,
+    expiresAt: new Date(Date.now() + 60000),
+  });
+  const link = await resets.request('ANA@example.test');
+  assert.match(link.token, /^[0-9a-f]{64}$/);
+  assert.equal(await resets.request('ana@example.test'), null, 'no envía otro enlace antes de 2 minutos');
+  assert.equal(await resets.request('nadie@example.test'), null);
+  const saved = await PasswordReset.findAll();
+  assert.deepEqual(
+    saved.map((r) => r.tokenHash),
+    [crypto.createHash('sha256').update(link.token).digest('hex')],
+  );
+  const [first, second] = await Promise.all([
+    resets.consume(link.token, 'Clave-nueva#3'),
+    resets.consume(link.token, 'Clave-otra#4'),
+  ]);
+  assert.deepEqual([first, second].filter(Boolean), [user.id], 'el enlace sirve una sola vez');
+  assert.ok(
+    (await users.authenticate('ana@example.test', 'Clave-nueva#3')) ||
+      (await users.authenticate('ana@example.test', 'Clave-otra#4')),
+  );
+  assert.equal(await Session.count({ where: { userId: user.id } }), 0, 'se cerraron las sesiones');
+  assert.equal(await PasswordReset.count(), 0);
+  await PasswordReset.update({ createdAt: new Date(Date.now() - 3 * 60000) }, { where: {} });
+  const expired = await resets.request('ana@example.test');
+  await PasswordReset.update({ expiresAt: new Date(Date.now() - 1000) }, { where: {} });
+  assert.equal(await resets.consume(expired.token, 'Clave-segura-2'), null, 'vencido no sirve');
+  await PasswordReset.destroy({ where: {} });
+  await users.changePassword(
+    user.id,
+    (await users.authenticate('ana@example.test', 'Clave-nueva#3')) ? 'Clave-nueva#3' : 'Clave-otra#4',
+    'Clave-segura-2',
+    'Clave-segura-2',
+  );
+
   const orders = require('../database/repositories/orders');
   const form = {
     nombre: 'Ana',

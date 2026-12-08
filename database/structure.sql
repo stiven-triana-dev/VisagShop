@@ -115,6 +115,14 @@ CREATE TABLE sessions (
 CREATE INDEX sessions_user_idx    ON sessions(user_id);
 CREATE INDEX sessions_expires_idx ON sessions(expires_at);
 
+CREATE TABLE password_resets (
+  token_hash CHAR(64)    PRIMARY KEY,
+  user_id    UUID        NOT NULL REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX password_resets_user_idx ON password_resets(user_id);
+
 -- ---------------------------------------------------------------------
 -- Pedidos (carrito de compras guardado)
 -- Copian los datos de entrega y de cada prenda al momento de la compra.
