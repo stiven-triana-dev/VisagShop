@@ -177,7 +177,7 @@ Usa [`.env.example`](.env.example) como guía y nunca subas claves reales a GitH
 
 ## Pruebas
 
-**62 pruebas con `node:test`** en 10 archivos: páginas y rutas, protección del panel, pedidos (precio calculado en el servidor, tallas y cantidades inválidas), validaciones, el importador de precios, las exportaciones, el enlace con el asistente y la recuperación de contraseña. Esas 10 últimas levantan un servidor falso que hace de Brevo, así comprueban el correo que se enviaría sin mandar correos reales: el enlace que sirve una sola vez, el vencido, el inventado, que se cierren las sesiones y que la respuesta no deje saber qué correos tienen cuenta. Las 12 de pagos hacen lo mismo con un Mercado Pago falso: que se cobren los precios del servidor, que una firma falsa reciba 401, que un pago con otro valor, otra moneda o de otro pedido no apruebe nada, que un aviso repetido no cambie nada y que la página de regreso no crea en el estado escrito en la dirección.
+**68 pruebas con `node:test`** en 11 archivos: páginas y rutas, protección del panel, pedidos (precio calculado en el servidor, tallas y cantidades inválidas), validaciones, el importador de precios, las exportaciones, el enlace con el asistente y la recuperación de contraseña. Esas 10 últimas levantan un servidor falso que hace de Brevo, así comprueban el correo que se enviaría sin mandar correos reales: el enlace que sirve una sola vez, el vencido, el inventado, que se cierren las sesiones y que la respuesta no deje saber qué correos tienen cuenta. Las 12 de pagos hacen lo mismo con un Mercado Pago falso: que se cobren los precios del servidor, que una firma falsa reciba 401, que un pago con otro valor, otra moneda o de otro pedido no apruebe nada, que un aviso repetido no cambie nada y que la página de regreso no crea en el estado escrito en la dirección.
 
 Tres de ellas corren contra un **PostgreSQL real**: que `structure.sql` y `data.sql` funcionen, el CRUD con Sequelize (incluida la recuperación de contraseña, con dos intentos al mismo tiempo sobre el mismo enlace, y los pagos, con dos avisos al mismo tiempo sobre el mismo pago) y la migración de los datos del esquema anterior. Usan `TEST_DATABASE_URL`, crean bases temporales `visag_test_*` y las borran al terminar. Sin esa variable se saltan. **Nunca uses la base de producción.**
 
@@ -195,6 +195,7 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 8. **Pensar en lo que ya está en línea.** Para agregar tallas a los zapatos no bastaba con cambiar el archivo de productos: producción no se vuelve a cargar desde ahí, y VisagStock ya tenía pares registrados como «Única». Lo ensayé primero en una copia local.
 9. **Un enlace de recuperación es una llave.** Lo traté como las sesiones: solo guardo su huella, vence en 30 minutos y se borra con una sola sentencia (`DELETE … RETURNING`), así dos clics al mismo tiempo no lo pueden usar dos veces. Va después del `#` de la dirección, que el navegador nunca manda al servidor, y la página lo quita de la barra apenas lo lee.
 10. **En un pago no se le cree al navegador.** La dirección de regreso de Mercado Pago dice `status=approved`, pero cualquiera la puede escribir. Por eso el servidor pregunta a Mercado Pago por el pago y revisa que sea de ese pedido, por el mismo valor y en pesos. Los avisos automáticos llegan con una firma HMAC-SHA256 que compruebo antes de hacerles caso.
+11. **Lo publicado también se vence.** Que funcione hoy no basta: una llave sin uso, una versión sin fijar o una versión de Node sin soporte la rompen sin que nadie toque el código. Por eso fijé las versiones, uso la llave de Brevo cada día y anoté abajo cuándo hay que actualizar.
 
 ## Problemas que tuve y cómo los resolví
 
@@ -217,6 +218,20 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 | Alguien podía cambiar la dirección del enlace del correo. | Armarlo con el `Host` que manda el navegador permite poner otro dominio. | En producción el enlace sale de `PUBLIC_URL` o `RENDER_EXTERNAL_URL`, nunca de la petición. |
 | Una base creada con el `structure.sql` anterior no aceptaba pedidos con Mercado Pago. | La columna `payment_method` tenía una regla `CHECK` con solo tres métodos. | Un paso de `database/setup.js` que se aplica una sola vez agrega las columnas del pago y cambia esa regla. Lo probé con una base creada con la estructura vieja. |
 | Mercado Pago puede mandar el mismo aviso varias veces o en desorden. | Un intento rechazado podía llegar después del pago aprobado. | Si el pedido ya está pagado con otro pago, el aviso se ignora; si nada cambia, no se escribe nada. |
+| El registro de Render solo decía «Brevo respondió 403» y no sabía por qué. | Guardaba el número de la respuesta, pero no la explicación que manda Brevo. | Ahora el registro guarda también el código y el motivo de Brevo (sin la llave). Así encontré que la cuenta estaba en revisión. |
+| La llave de Brevo se apaga si pasan 90 días sin usarse. | En una tienda pequeña puede pasar un trimestre sin que nadie pida recuperar su contraseña. | Al arrancar y una vez al día la tienda consulta su cuenta de Brevo, sin enviar correos. La revisión diaria de VisagQA la despierta cada mañana, así que la consulta se hace aunque nadie la visite. |
+| Render instalaba los paquetes con `yarn` y sin archivo de versiones. | El comando de construcción de Render no era el de `render.yaml`, y `yarn` ignora `package-lock.json`. | Construir con `npm ci`, que instala exactamente las versiones probadas. |
+| El paquete `pg` avisaba que `sslmode=require` cambiará de significado. | En su próxima versión grande `require` dejará de verificar el certificado del servidor. | `database/connectionUrl.js` lo cambia a `verify-full`, que es lo que ya hacía, para que no cambie en silencio al actualizar. |
+
+## Mantenimiento
+
+| Qué | Versión | Hasta cuándo tiene soporte | Qué hacer entonces |
+| --- | --- | --- | --- |
+| Node.js | 24 (fija en `package.json` y en las pruebas) | Abril de 2028 | Subir a la siguiente versión LTS y correr las pruebas. |
+| PostgreSQL en las pruebas | 16 | Noviembre de 2028 | Subir la imagen de las pruebas. |
+| Llave de Brevo | Sin vencimiento | Se apaga tras 90 días sin uso | Nada: la tienda la usa cada día. |
+
+Los paquetes no se actualizan solos: `npm ci` instala siempre las versiones de `package-lock.json`, que solo cambian cuando yo las actualizo y pasan las pruebas.
 
 ## Lo que falta
 

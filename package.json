@@ -24,7 +24,7 @@
     "sequelize": "^6.37.8"
   },
   "engines": {
-    "node": ">=20 <25"
+    "node": "24.x"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

@@ -54,8 +54,47 @@ async function sendPasswordReset({ to, name, link, minutes }) {
     }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!response.ok) throw new Error(`Brevo respondió ${response.status}`);
+  if (!response.ok) throw new Error(await brevoFailure(response));
   return true;
 }
 
-module.exports = { configured, publicUrl, sendPasswordReset, resetMessage };
+async function brevoFailure(response) {
+  let reason = '';
+  try {
+    const body = await response.json();
+    reason = [body.code, body.message].filter(Boolean).join(': ');
+  } catch {
+    reason = '';
+  }
+  reason = reason.replace(/\s+/g, ' ').slice(0, 200);
+  return `Brevo respondió ${response.status}${reason ? ` (${reason})` : ''}`;
+}
+
+async function checkAccount() {
+  if (!configured()) return null;
+  try {
+    const response = await fetch(process.env.BREVO_ACCOUNT_URL || 'https://api.brevo.com/v3/account', {
+      headers: { 'api-key': process.env.BREVO_API_KEY, accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (response.ok) {
+      console.info('Brevo: la llave de correo está activa.');
+      return true;
+    }
+    console.error(`Brevo: la llave de correo no funciona. ${await brevoFailure(response)}`);
+    return false;
+  } catch (error) {
+    console.error(`Brevo: no se pudo revisar la llave de correo (${error.message}).`);
+    return false;
+  }
+}
+
+function keepAccountAlive(every = 24 * 60 * 60 * 1000) {
+  if (!configured()) return null;
+  checkAccount();
+  const timer = setInterval(checkAccount, every);
+  timer.unref();
+  return timer;
+}
+
+module.exports = { configured, publicUrl, sendPasswordReset, resetMessage, checkAccount, keepAccountAlive };

@@ -1,5 +1,6 @@
 'use strict';
 const { Sequelize } = require('sequelize');
+const { withVerifiedSsl } = require('../connectionUrl');
 
 const envName = ['production', 'test'].includes(process.env.NODE_ENV) ? process.env.NODE_ENV : 'development';
 const config = require('../config/config.js')[envName];
@@ -26,7 +27,7 @@ function connect() {
   const url = process.env[config.use_env_variable];
   if (!url) throw new Error('DATABASE_URL no configurada.');
   const { use_env_variable: _unused, ...options } = config;
-  const sequelize = new Sequelize(url, options);
+  const sequelize = new Sequelize(withVerifiedSsl(url), options);
   for (const define of definitions) {
     const model = define(sequelize, Sequelize.DataTypes);
     db[model.name] = model;
