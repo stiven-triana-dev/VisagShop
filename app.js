@@ -212,7 +212,7 @@ app.use((err, req, res, next) => {
 });
 async function start() {
   if (cloud) await database.initialize();
-  require('./services/mailer').keepAccountAlive();
+  require('./services/mailer').keepKeyAlive();
   return app.listen(PORT, '0.0.0.0', () =>
     console.log(`VisagShop: puerto ${PORT} (${cloud ? 'PostgreSQL con Sequelize' : 'JSON local'})`),
   );
