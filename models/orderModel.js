@@ -11,11 +11,31 @@ const STATUS_LABELS = {
   entregado: 'Entregado',
   cancelado: 'Cancelado',
 };
-const PAYMENTS = ['contraentrega', 'nequi', 'tarjeta'];
+const PAYMENTS = ['contraentrega', 'nequi', 'tarjeta', 'mercadopago'];
 const PAYMENT_LABELS = {
   contraentrega: 'Contraentrega',
   nequi: 'Nequi (pago anticipado)',
   tarjeta: 'Tarjeta (enlace de pago)',
+  mercadopago: 'Mercado Pago (en línea)',
+};
+const PAYMENT_STATUSES = ['sin_pago', 'pendiente', 'aprobado', 'rechazado', 'reembolsado'];
+const PAYMENT_STATUS_LABELS = {
+  sin_pago: 'Sin pago en línea',
+  pendiente: 'Esperando el pago',
+  aprobado: 'Pagado',
+  rechazado: 'Pago rechazado',
+  reembolsado: 'Pago devuelto',
+};
+const MERCADO_PAGO_STATUS = {
+  approved: 'aprobado',
+  authorized: 'pendiente',
+  pending: 'pendiente',
+  in_process: 'pendiente',
+  in_mediation: 'pendiente',
+  rejected: 'rechazado',
+  cancelled: 'rechazado',
+  refunded: 'reembolsado',
+  charged_back: 'reembolsado',
 };
 const FIRST_NUMBER = 1001;
 const PAGE_SIZE = 20;
@@ -39,6 +59,13 @@ async function buildOrder(input, findProduct) {
     });
   }
   if (!items.length) throw new Error('Tu carrito está vacío.');
+  const paymentMethod = PAYMENTS.includes(input['medio-pago']) ? input['medio-pago'] : 'contraentrega';
+  const subtotal = items.reduce((sum, i) => sum + (i.unitPrice ?? 0) * i.quantity, 0);
+  const hasUnpriced = items.some((i) => i.unitPrice === null);
+  if (paymentMethod === 'mercadopago' && (hasUnpriced || subtotal <= 0))
+    throw new Error(
+      'Hay prendas sin precio publicado: no se pueden pagar en línea. Elige otro método de pago y te confirmamos el valor por WhatsApp.',
+    );
   const different = input.facturacion === 'diferente';
   return {
     customer: {
@@ -62,9 +89,10 @@ async function buildOrder(input, findProduct) {
           .join(', ')
           .slice(0, 300)
       : '',
-    paymentMethod: PAYMENTS.includes(input['medio-pago']) ? input['medio-pago'] : 'contraentrega',
-    subtotal: items.reduce((sum, i) => sum + (i.unitPrice ?? 0) * i.quantity, 0),
-    hasUnpriced: items.some((i) => i.unitPrice === null),
+    paymentMethod,
+    paymentStatus: paymentMethod === 'mercadopago' ? 'pendiente' : 'sin_pago',
+    subtotal,
+    hasUnpriced,
     items,
   };
 }
@@ -76,12 +104,34 @@ function decorate(order) {
     code: code(order.number),
     statusLabel: STATUS_LABELS[order.status] || order.status,
     paymentLabel: PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod,
+    paymentStatus: order.paymentStatus || 'sin_pago',
+    paymentStatusLabel: PAYMENT_STATUS_LABELS[order.paymentStatus || 'sin_pago'],
+    paymentId: order.paymentId || null,
+    paidAt: order.paidAt || null,
     itemCount: order.items ? order.items.reduce((n, i) => n + i.quantity, 0) : order.itemCount,
     items: order.items?.map((i) => ({
       ...i,
       lineTotal: i.unitPrice === null ? null : i.unitPrice * i.quantity,
     })),
   };
+}
+
+function paymentChange(order, payment) {
+  if (!order || order.paymentMethod !== 'mercadopago')
+    return { ignored: 'El pago no es de un pedido en línea.' };
+  if (payment.currency_id !== 'COP' || Number(payment.transaction_amount) !== order.subtotal)
+    return { ignored: `El valor pagado no coincide con el pedido ${code(order.number)}.` };
+  const paymentId = String(payment.id);
+  if (order.paymentStatus === 'aprobado' && order.paymentId && order.paymentId !== paymentId)
+    return { ignored: `El pedido ${code(order.number)} ya estaba pagado con otro pago.` };
+  const paymentStatus = MERCADO_PAGO_STATUS[payment.status] || 'pendiente';
+  const paidAt =
+    paymentStatus === 'aprobado'
+      ? new Date(payment.date_approved || Date.now()).toISOString()
+      : order.paymentId === paymentId
+        ? order.paidAt || null
+        : null;
+  return { change: { paymentStatus, paymentId, paidAt } };
 }
 
 const dataDir = path.resolve(
@@ -160,6 +210,22 @@ async function listByUser(userId) {
     .map(decorate);
 }
 
+async function findById(id) {
+  return decorate(read().find((o) => o.id === id) || null);
+}
+
+async function applyPayment(payment) {
+  const rows = read();
+  const order = rows.find((o) => o.id === payment.external_reference);
+  const result = paymentChange(order && decorate(order), payment);
+  if (result.ignored) return { ignored: result.ignored, order: decorate(order || null) };
+  if (Object.entries(result.change).some(([key, value]) => (order[key] ?? null) !== value)) {
+    Object.assign(order, result.change, { updatedAt: new Date().toISOString() });
+    write(rows);
+  }
+  return { order: decorate(order) };
+}
+
 async function updateStatus(number, status, adminNote) {
   const rows = read();
   const order = rows.find((o) => o.number === Number(number));
@@ -176,6 +242,9 @@ module.exports = {
   STATUS_LABELS,
   PAYMENTS,
   PAYMENT_LABELS,
+  PAYMENT_STATUSES,
+  PAYMENT_STATUS_LABELS,
+  paymentChange,
   FIRST_NUMBER,
   PAGE_SIZE,
   code,
@@ -184,6 +253,8 @@ module.exports = {
   create,
   list,
   find,
+  findById,
+  applyPayment,
   listByUser,
   updateStatus,
   exportAll,

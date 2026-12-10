@@ -1,4 +1,5 @@
 'use strict';
+const publicUrl = require('./publicUrl');
 const escape = (text) =>
   String(text).replace(
     /[&<>"']/g,
@@ -7,12 +8,6 @@ const escape = (text) =>
 
 function configured() {
   return Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
-}
-
-function publicUrl(fallback) {
-  const url = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL;
-  if (url) return url.replace(/\/+$/, '');
-  return process.env.NODE_ENV === 'production' ? null : fallback;
 }
 
 function resetMessage(name, link, minutes) {

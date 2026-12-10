@@ -1,0 +1,36 @@
+<%- include("../partials/head") %>
+<%- include("../partials/header") %>
+<main id="contenido" class="auth-main">
+ <div class="shell auth-layout">
+  <div class="auth-poster"><span class="kicker">VISAGSHOP / PAGO EN LÍNEA</span><h2>TU ESTILO.<br><i>TUS REGLAS.</i></h2><img src="/img/p029.jpg" alt="Gorra de VisagShop"></div>
+  <div class="auth-panel payment-result">
+   <% if (!order) { %>
+    <span class="kicker">PAGO EN LÍNEA</span>
+    <h1>NO ENCONTRAMOS <i>ESE PEDIDO.</i></h1>
+    <p>Revisa el enlace o escríbenos por WhatsApp y lo buscamos contigo.</p>
+   <% } else { %>
+    <span class="kicker">PEDIDO <%= order.code %></span>
+    <% if (order.paymentStatus === 'aprobado') { %>
+     <h1>¡PAGO <i>RECIBIDO!</i></h1>
+     <p>Mercado Pago confirmó el pago de tu pedido. Ahora coordinamos la entrega contigo por WhatsApp.</p>
+    <% } else if (order.paymentStatus === 'rechazado') { %>
+     <h1>EL PAGO NO <i>SE APROBÓ.</i></h1>
+     <p>Tu pedido sigue guardado. Puedes intentarlo con otro medio de pago o escribirnos por WhatsApp.</p>
+    <% } else if (order.paymentStatus === 'reembolsado') { %>
+     <h1>PAGO <i>DEVUELTO.</i></h1>
+     <p>Mercado Pago nos informó que el pago de este pedido se devolvió.</p>
+    <% } else { %>
+     <h1>ESPERANDO <i>EL PAGO.</i></h1>
+     <p>Todavía no tenemos la confirmación de Mercado Pago. Si ya pagaste, en unos minutos la verás aquí y en tu perfil.</p>
+    <% } %>
+    <dl class="payment-summary">
+     <dt>Estado del pago</dt><dd><span class="pay-status pay-status-<%= order.paymentStatus %>"><%= order.paymentStatusLabel %></span></dd>
+     <dt>Valor de las prendas</dt><dd><%= new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(order.subtotal) %></dd>
+    </dl>
+    <% if (whatsappNumber) { %><a class="btn btn-dark btn-full" href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hola, te escribo por mi pedido ' + order.code + ' (' + order.paymentStatusLabel.toLowerCase() + ' en Mercado Pago).') %>" target="_blank" rel="noopener">COORDINAR LA ENTREGA POR WHATSAPP ↗</a><% } %>
+   <% } %>
+   <a class="auth-shop-link" href="/#catalogo">← SEGUIR COMPRANDO</a>
+  </div>
+ </div>
+</main>
+<%- include("../partials/footer") %>

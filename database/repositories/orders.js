@@ -29,6 +29,9 @@ function toPlain(row) {
     },
     billingAddress: row.billingAddress,
     paymentMethod: row.paymentMethod,
+    paymentStatus: row.paymentStatus,
+    paymentId: row.paymentId,
+    paidAt: row.paidAt ? new Date(row.paidAt).toISOString() : null,
     subtotal: row.subtotal,
     hasUnpriced: row.hasUnpriced,
     items: row.items
@@ -65,6 +68,7 @@ async function create(input, userId = null) {
         ...built.shipping,
         billingAddress: built.billingAddress,
         paymentMethod: built.paymentMethod,
+        paymentStatus: built.paymentStatus,
         subtotal: built.subtotal,
         hasUnpriced: built.hasUnpriced,
       },
@@ -133,6 +137,29 @@ async function find(number) {
   );
 }
 
+async function findById(id) {
+  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { Order, OrderItem } = db.models;
+  return toPlain(await Order.findByPk(id, { include: [{ model: OrderItem, as: 'items' }] }));
+}
+
+async function applyPayment(payment) {
+  const id = payment.external_reference;
+  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id))
+    return { ignored: 'El pago no es de un pedido en línea.', order: null };
+  const { sequelize, Order } = db.models;
+  const result = await sequelize.transaction(async (transaction) => {
+    const row = await Order.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+    const outcome = common.paymentChange(row && toPlain(row), payment);
+    if (outcome.ignored) return outcome;
+    const current = toPlain(row);
+    if (Object.entries(outcome.change).some(([key, value]) => (current[key] ?? null) !== value))
+      await row.update(outcome.change, { transaction });
+    return outcome;
+  });
+  return { ignored: result.ignored, order: await findById(id) };
+}
+
 async function listByUser(userId) {
   const { Order, OrderItem } = db.models;
   const rows = await Order.findAll({
@@ -164,4 +191,14 @@ async function exportAll() {
   return rows.map(toPlain);
 }
 
-module.exports = { ...common, create, list, find, listByUser, updateStatus, exportAll };
+module.exports = {
+  ...common,
+  create,
+  list,
+  find,
+  findById,
+  applyPayment,
+  listByUser,
+  updateStatus,
+  exportAll,
+};

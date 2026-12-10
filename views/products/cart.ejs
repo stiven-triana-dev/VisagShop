@@ -31,7 +31,7 @@
             </div>
           </section>
           <section class="checkout-step" aria-labelledby="titulo-pago">
-            <div class="checkout-step-title"><span class="step-circle" aria-hidden="true">03</span><div><h2 id="titulo-pago">Método de pago</h2><p>Elige la opción que prefieras. Ningún cobro se realiza desde esta página.</p></div></div>
+            <div class="checkout-step-title"><span class="step-circle" aria-hidden="true">03</span><div><h2 id="titulo-pago">Método de pago</h2><p>Elige la opción que prefieras. Esta página no recibe datos de tarjetas: <%= onlinePayments ? 'el pago en línea se hace en Mercado Pago.' : 'ningún cobro se realiza aquí.' %></p></div></div>
             <fieldset class="checkout-payment-options"><legend class="sr-only">Selecciona un método de pago</legend>
               <label class="checkout-pay-option checkout-pay-cod">
                 <input type="radio" name="medio-pago" value="contraentrega" checked>
@@ -51,6 +51,14 @@
                 <span class="checkout-pay-content"><strong>Pago anticipado con tarjeta</strong><span>La tienda te enviará un enlace de pago seguro.</span><small>NO INGRESES DATOS BANCARIOS AQUÍ</small></span>
                 <span class="checkout-pay-badge">ENVÍO GRATIS*</span>
               </label>
+              <% if (onlinePayments) { %>
+              <label class="checkout-pay-option checkout-pay-card checkout-pay-online">
+                <input type="radio" name="medio-pago" value="mercadopago">
+                <span class="checkout-pay-radio" aria-hidden="true"></span>
+                <span class="checkout-pay-content"><strong>Pagar en línea con Mercado Pago</strong><span>Pagas ahora en la página segura de Mercado Pago y vuelves a la tienda.</span><small>DEMOSTRACIÓN EN MODO DE PRUEBA · NO SE COBRA DINERO REAL</small></span>
+                <span class="checkout-pay-badge">ENVÍO GRATIS*</span>
+              </label>
+              <% } %>
             </fieldset>
             <p class="checkout-shipping-note" id="nota-envio">*El envío gratis para pagos anticipados depende de la cobertura y condiciones que confirme VisagShop. La contraentrega también está sujeta a disponibilidad.</p>
           </section>
@@ -68,7 +76,7 @@
           </section>
           <div class="checkout-complete">
             <button type="submit" class="checkout-confirm" id="confirmar-pedido" disabled>CONFIRMAR PEDIDO POR WHATSAPP <span aria-hidden="true">↗</span></button>
-            <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.6 8.9 8 11 4.4-2.1 8-6 8-11V5l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> Revisaremos disponibilidad, envío y pago por WhatsApp antes de confirmar la compra. Esta página no procesa pagos.</p>
+            <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.6 8.9 8 11 4.4-2.1 8-6 8-11V5l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> <span id="nota-confirmar">Revisaremos disponibilidad, envío y pago por WhatsApp antes de confirmar la compra.</span></p>
           </div>
         </form>
       </div>

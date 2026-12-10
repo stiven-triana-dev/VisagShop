@@ -44,7 +44,7 @@
         <li>
           <div class="profile-orders-pics"><% o.items.slice(0,3).forEach(function(i){ %><img src="<%= i.image || '/img/p049.jpg' %>" alt="" width="44" height="52" loading="lazy"><% }) %></div>
           <div class="profile-orders-info"><strong>Pedido <%= o.code %></strong><span><%= date(o.createdAt) %> · <%= o.itemCount %> prenda<%= o.itemCount===1?'':'s' %> · <%= money(o.subtotal) %><%= o.hasUnpriced ? ' + por confirmar' : '' %></span></div>
-          <span class="order-status order-status-<%= o.status %>"><%= o.statusLabel %></span>
+          <span class="order-status order-status-<%= o.status %>"><%= o.statusLabel %></span><% if (o.paymentMethod === 'mercadopago') { %><span class="pay-status pay-status-<%= o.paymentStatus %>"><%= o.paymentStatusLabel %></span><% } %>
         </li>
         <% }) %>
       </ul>

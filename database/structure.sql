@@ -146,10 +146,14 @@ CREATE TABLE orders (
   address_extra   VARCHAR(140) NOT NULL DEFAULT '',
   postal_code     VARCHAR(12)  NOT NULL DEFAULT '',
   billing_address VARCHAR(300) NOT NULL DEFAULT '',
-  payment_method  VARCHAR(20)  NOT NULL CHECK (payment_method IN ('contraentrega', 'nequi', 'tarjeta')),
+  payment_method  VARCHAR(20)  NOT NULL CHECK (payment_method IN ('contraentrega', 'nequi', 'tarjeta', 'mercadopago')),
   subtotal        INTEGER      NOT NULL DEFAULT 0 CHECK (subtotal >= 0),
   has_unpriced    BOOLEAN      NOT NULL DEFAULT FALSE,
   admin_note      VARCHAR(500) NOT NULL DEFAULT '',
+  payment_status  VARCHAR(20)  NOT NULL DEFAULT 'sin_pago'
+                  CHECK (payment_status IN ('sin_pago', 'pendiente', 'aprobado', 'rechazado', 'reembolsado')),
+  payment_id      VARCHAR(40)  NULL,
+  paid_at         TIMESTAMPTZ  NULL,
   created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
   updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );

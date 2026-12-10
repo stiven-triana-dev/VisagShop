@@ -31,7 +31,7 @@
         <dt>Dirección</dt><dd><%= order.shipping.address %><% if (order.shipping.addressExtra) { %>, <%= order.shipping.addressExtra %><% } %></dd>
         <dt>Ciudad</dt><dd><%= order.shipping.city %>, <%= order.shipping.department %><% if (order.shipping.postalCode) { %> · CP <%= order.shipping.postalCode %><% } %></dd>
         <dt>Facturación</dt><dd><%= order.billingAddress || 'Misma dirección de entrega' %></dd>
-        <dt>Pago</dt><dd><%= order.paymentLabel %></dd>
+        <dt>Pago</dt><dd><%= order.paymentLabel %><% if (order.paymentMethod === 'mercadopago') { %> · <span class="pay-status pay-status-<%= order.paymentStatus %>"><%= order.paymentStatusLabel %></span><% if (order.paymentId) { %> <span class="admin-muted">(pago N.º <%= order.paymentId %><%= order.paidAt ? ', ' + date(order.paidAt) : '' %>)</span><% } %><% } %></dd>
       </dl>
     </section>
     <aside class="admin-panel">

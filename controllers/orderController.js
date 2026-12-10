@@ -1,5 +1,22 @@
 'use strict';
 const orders = require('../models/activeOrders');
+const mercadoPago = require('../services/mercadoPago');
+const publicUrl = require('../services/publicUrl');
+
+async function paymentLink(order, fallbackUrl) {
+  if (order.paymentMethod !== 'mercadopago') return {};
+  try {
+    const base = publicUrl(fallbackUrl);
+    if (!base) throw new Error('Falta PUBLIC_URL para armar las direcciones del pago.');
+    return { paymentUrl: await mercadoPago.createPreference(order, base) };
+  } catch (error) {
+    console.error('Mercado Pago:', error.message);
+    return {
+      paymentError:
+        'Guardamos tu pedido, pero no pudimos abrir el pago en línea. Escríbenos por WhatsApp y te ayudamos a pagarlo.',
+    };
+  }
+}
 
 async function create(req, res) {
   try {
@@ -11,6 +28,7 @@ async function create(req, res) {
       subtotal: order.subtotal,
       hasUnpriced: order.hasUnpriced,
       mine: Boolean(req.customer),
+      ...(await paymentLink(order, res.locals.baseUrl)),
     });
   } catch (error) {
     if (error.code || error.name?.startsWith('Sequelize')) {

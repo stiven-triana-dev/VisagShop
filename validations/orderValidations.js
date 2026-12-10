@@ -2,6 +2,7 @@
 const { body } = require('express-validator');
 const products = require('../models/activeProducts');
 const orders = require('../models/orderModel');
+const mercadoPago = require('../services/mercadoPago');
 
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
 const required = (field, label, min, max) =>
@@ -78,7 +79,12 @@ const create = [
     .optional({ values: 'falsy' })
     .matches(/^[0-9]{4,12}$/)
     .withMessage('El código postal solo lleva números.'),
-  body('medio-pago').isIn(orders.PAYMENTS).withMessage('Elige un método de pago.'),
+  body('medio-pago')
+    .isIn(orders.PAYMENTS)
+    .withMessage('Elige un método de pago.')
+    .bail()
+    .custom((value) => value !== 'mercadopago' || mercadoPago.enabled())
+    .withMessage('El pago en línea no está disponible por ahora. Elige otro método de pago.'),
   body('facturacion')
     .optional()
     .isIn(['misma', 'diferente'])

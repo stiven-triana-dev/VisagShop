@@ -240,6 +240,46 @@ test('CRUD de productos y usuarios con Sequelize', { skip }, async () => {
   assert.deepEqual([listed.all, listed.counts.nuevo, listed.orders[0].code], [2, 2, 'VS-1002']);
   assert.equal((await orders.updateStatus(1001, 'enviado', 'Guía 123')).statusLabel, 'Enviado');
   assert.equal((await orders.list({ status: 'enviado' })).total, 1);
+
+  const online = await orders.create(
+    { ...form, 'medio-pago': 'mercadopago', items: [{ id: 'p042', talla: '28-8', cant: 1 }] },
+    user.id,
+  );
+  assert.deepEqual([online.paymentMethod, online.paymentStatus], ['mercadopago', 'pendiente']);
+  await assert.rejects(
+    orders.create({ ...form, 'medio-pago': 'mercadopago', items: [{ id: again.id, talla: '', cant: 1 }] }),
+    /sin precio publicado/,
+  );
+  const paid = {
+    id: 9001,
+    status: 'approved',
+    currency_id: 'COP',
+    transaction_amount: 130000,
+    date_approved: '2026-12-07T20:00:00.000-05:00',
+    external_reference: online.id,
+  };
+  assert.match(
+    (await orders.applyPayment({ ...paid, id: 9000, transaction_amount: 1000 })).ignored,
+    /no coincide/,
+  );
+  const results = await Promise.all([orders.applyPayment(paid), orders.applyPayment(paid)]);
+  assert.deepEqual(
+    results.map((r) => [r.order.paymentStatus, r.order.paymentId]),
+    [
+      ['aprobado', '9001'],
+      ['aprobado', '9001'],
+    ],
+  );
+  assert.equal((await orders.find(online.number)).paidAt, '2026-12-08T01:00:00.000Z');
+  assert.match(
+    (await orders.applyPayment({ ...paid, id: 9002, status: 'rejected' })).ignored,
+    /ya estaba pagado/,
+  );
+  assert.equal(
+    (await orders.applyPayment({ ...paid, status: 'refunded' })).order.paymentStatus,
+    'reembolsado',
+  );
+  assert.equal((await orders.find(1001)).paymentStatus, 'sin_pago');
   await products.remove(again.id);
   const kept = await orders.find(1001);
   assert.equal(kept.items[1].productId, null);
@@ -247,7 +287,7 @@ test('CRUD de productos y usuarios con Sequelize', { skip }, async () => {
   assert.equal(kept.items[0].lineTotal, 260000);
   assert.deepEqual(
     (await orders.exportAll()).map((o) => o.code),
-    ['VS-1002', 'VS-1001'],
+    ['VS-1003', 'VS-1002', 'VS-1001'],
   );
   const exported = await users.exportAll();
   assert.equal(exported.length, 1);

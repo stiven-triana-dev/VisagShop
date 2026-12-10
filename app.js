@@ -12,6 +12,7 @@ const database = require('./database/setup');
 const wrap = require('./middleware/asyncHandler');
 const store = require('./storage');
 const assistant = require('./services/visagAssist');
+const mercadoPago = require('./services/mercadoPago');
 const { notFound } = require('./controllers/pageController');
 const PORT = Number(process.env.PORT) || 3000;
 const cloud = Boolean(process.env.DATABASE_URL);
@@ -62,6 +63,7 @@ app.use((req, res, next) => {
   res.locals.pageTitle = 'VisagShop';
   res.locals.whatsappNumber = whatsappNumber(process.env.WHATSAPP_NUMBER);
   res.locals.assistantEnabled = assistant.enabled();
+  res.locals.onlinePayments = mercadoPago.enabled();
   res.locals.assetVersion = assetVersion;
   res.locals.photoSrcset = photoSrcset;
   res.locals.baseUrl = `${req.protocol}://${req.get('host')}`;
@@ -142,6 +144,7 @@ app.get('/robots.txt', (req, res) => {
         'Disallow: /profile',
         'Disallow: /productCart',
         'Disallow: /reset-password',
+        'Disallow: /pago/',
         '',
         `Sitemap: ${res.locals.baseUrl}/sitemap.xml`,
         '',
@@ -187,6 +190,7 @@ app.get(
 );
 app.use('/api/account', accounts);
 app.use('/api/orders', require('./routes/orders'));
+app.use(require('./routes/payments'));
 app.use('/api/asistente', require('./routes/assistant'));
 app.use('/admin', admin);
 app.use('/products', productRoutes);

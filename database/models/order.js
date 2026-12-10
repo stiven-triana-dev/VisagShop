@@ -1,6 +1,7 @@
 'use strict';
 const STATUSES = ['nuevo', 'confirmado', 'enviado', 'entregado', 'cancelado'];
-const PAYMENTS = ['contraentrega', 'nequi', 'tarjeta'];
+const PAYMENTS = ['contraentrega', 'nequi', 'tarjeta', 'mercadopago'];
+const PAYMENT_STATUSES = ['sin_pago', 'pendiente', 'aprobado', 'rechazado', 'reembolsado'];
 
 module.exports = (sequelize, DataTypes) => {
   const Order = sequelize.define(
@@ -30,6 +31,14 @@ module.exports = (sequelize, DataTypes) => {
       subtotal: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       hasUnpriced: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       adminNote: { type: DataTypes.STRING(500), allowNull: false, defaultValue: '' },
+      paymentStatus: {
+        type: DataTypes.STRING(20),
+        allowNull: false,
+        defaultValue: 'sin_pago',
+        validate: { isIn: [PAYMENT_STATUSES] },
+      },
+      paymentId: { type: DataTypes.STRING(40), allowNull: true },
+      paidAt: { type: DataTypes.DATE, allowNull: true },
     },
     {
       tableName: 'orders',

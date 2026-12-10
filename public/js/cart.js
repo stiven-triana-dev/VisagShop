@@ -23,6 +23,9 @@
   const copyBtn = document.getElementById('copiar-pedido');
   const openWa = document.getElementById('abrir-wa');
   const billingEl = document.getElementById('billing-fields');
+  const confirmNote = document.getElementById('nota-confirmar');
+  const confirmLabel = confirmBtn.innerHTML;
+  const onlineLabel = 'PAGAR CON MERCADO PAGO <span aria-hidden="true">↗</span>';
   let products = [];
   let lastFocus = null;
 
@@ -48,6 +51,7 @@
   function paymentLabel() {
     if (payment() === 'nequi') return 'Pago anticipado con Nequi (datos oficiales por confirmar)';
     if (payment() === 'tarjeta') return 'Pago anticipado con tarjeta (enlace seguro por confirmar)';
+    if (payment() === 'mercadopago') return 'Pago en línea con Mercado Pago';
     return 'Pago contraentrega (sujeto a cobertura)';
   }
   function paymentShipping() {
@@ -58,6 +62,12 @@
       totals = calc(lines);
     countEl.textContent = `(${totals.count})`;
     const hasItems = !!lines.length;
+    const online = payment() === 'mercadopago';
+    confirmBtn.innerHTML = online ? onlineLabel : confirmLabel;
+    if (confirmNote)
+      confirmNote.textContent = online
+        ? 'Te llevamos a Mercado Pago para pagar. Después coordinamos la entrega por WhatsApp.'
+        : 'Revisaremos disponibilidad, envío y pago por WhatsApp antes de confirmar la compra.';
     confirmBtn.disabled = !hasItems;
     sheetBtn.disabled = !hasItems;
     if (!hasItems) {
@@ -91,7 +101,7 @@
       <div class="checkout-total-line muted"><span>Envío</span><span>${paymentShipping()}</span></div>
       <div class="checkout-total-line checkout-total-final"><span>Total estimado</span><strong><small>COP</small>${total}</strong></div>
       <p class="checkout-total-hint">${payment() === 'contraentrega' ? 'El costo de envío se confirma según destino y cobertura.' : '*Promoción de envío gratis en pagos anticipados, sujeta a condiciones y cobertura.'}</p>
-      ${totals.unpriced ? '<p class="checkout-total-warning">Hay productos sin precio publicado. VisagShop confirmará el valor final.</p>' : ''}`;
+      ${totals.unpriced ? `<p class="checkout-total-warning">Hay productos sin precio publicado. VisagShop confirmará el valor final.${online ? ' Por eso este pedido no se puede pagar en línea: elige otro método de pago.' : ''}</p>` : ''}`;
   }
 
   function data() {
@@ -216,6 +226,29 @@
     if (!response.ok) throw new Error(result.error || 'No pudimos registrar el pedido.');
     return result;
   }
+  async function payOnline() {
+    const label = confirmBtn.innerHTML;
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'ABRIENDO MERCADO PAGO…';
+    try {
+      const saved = await saveOrder();
+      saveCart([]);
+      updateBadge();
+      if (saved.paymentUrl) {
+        location.assign(saved.paymentUrl);
+        return;
+      }
+      showSaved(
+        saved,
+        hasDirectWhatsApp() ? checkoutWhatsAppURL(`Hola, quiero pagar mi pedido ${saved.code}.`) : '',
+      );
+      notify(saved.paymentError || 'No pudimos abrir el pago en línea.');
+    } catch (error) {
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = label;
+      if (!error.invalid || !errors?.showServerErrors(error.fields)) notify(error.message);
+    }
+  }
   function showSaved(saved, waUrl) {
     itemsEl.innerHTML = `<div class="checkout-empty order-saved" role="status">
       <div class="checkout-empty-icon">✓</div>
@@ -238,6 +271,10 @@
       return;
     }
     if (!form.reportValidity()) return;
+    if (payment() === 'mercadopago') {
+      await payOnline();
+      return;
+    }
     const direct = hasDirectWhatsApp();
     const popup = direct ? window.open('about:blank', '_blank') : null;
     if (popup) popup.opener = null;

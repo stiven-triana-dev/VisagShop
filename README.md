@@ -21,7 +21,7 @@ VisagShop es la tienda en línea de mi negocio de ropa urbana en Lebrija (Santan
 
 Es el proyecto con el que aprendí desarrollo web completo: rutas y vistas con Express y EJS, una base de datos relacional, cuentas con sesiones seguras, validaciones y publicación en la nube.
 
-> **Lo que hace y lo que no.** La tienda guarda el pedido y lo envía por WhatsApp; **no cobra en línea**. El pago (contraentrega, Nequi o enlace de tarjeta) y el envío se acuerdan con la tienda. Si un cliente olvida su contraseña, la recupera con un enlace que le llega al correo.
+> **Lo que hace y lo que no.** La tienda guarda el pedido y lo envía por WhatsApp. El pago (contraentrega, Nequi o enlace de tarjeta) y el envío se acuerdan con la tienda. También se puede **pagar en línea con Mercado Pago**, por ahora solo en **modo de prueba**: no se cobra dinero real. Si un cliente olvida su contraseña, la recupera con un enlace que le llega al correo.
 
 ## Pruébalo
 
@@ -46,6 +46,7 @@ Las capturas son de mi copia local, con datos de demostración y sin datos de cl
 | **Guía de tallas** | Cómo medir el pie, con dibujos propios en SVG, y la tabla de tallas 37 a 43 con el largo del pie en centímetros. También tiene su página, `/guia-de-tallas`. |
 | **Carrito** | Talla, cantidades, subtotal y una ficha descargable con fotos. |
 | **Pedidos** | Cada pedido se guarda con un número (VS-1001…) antes de abrir WhatsApp. El precio lo calcula el servidor, no el navegador. En `/admin/orders` cambio su estado (nuevo, confirmado, enviado, entregado, cancelado), y el cliente con cuenta los ve en su perfil. |
+| **Pago en línea (prueba)** | Con Mercado Pago Checkout Pro el cliente paga en la página de Mercado Pago y vuelve a la tienda. El valor sale de los precios del servidor; un pedido con prendas sin precio no se puede pagar en línea. El pedido queda «Esperando el pago», «Pagado», «Pago rechazado» o «Pago devuelto», y ese estado se ve en el panel y en el perfil. |
 | **Cuentas** | Registro, inicio y cierre de sesión, «recordarme», perfil y cambio de contraseña. |
 | **Recuperar la contraseña** | En «Recuperar acceso» el cliente escribe su correo y recibe un enlace que sirve una sola vez y vence en 30 minutos. Al elegir la contraseña nueva se cierran sus sesiones en todos los dispositivos. |
 | **Panel** | Crear, ver, editar y eliminar productos, con validación de las imágenes. |
@@ -148,7 +149,9 @@ npm run format      # Prettier (format:check solo revisa)
 | `WHATSAPP_NUMBER` | El número que recibe los pedidos (opcional). |
 | `VISAGASSIST_URL` / `VISAGASSIST_SECRETO` | Dirección del asistente y el secreto compartido para firmar quién pregunta. Sin ellas, la burbuja no aparece. |
 | `BREVO_API_KEY` / `MAIL_FROM` | La llave de la API de Brevo y el remitente verificado en Brevo, para enviar el correo de recuperación. Sin ellas no se envía nada; en local el enlace sale en la consola. |
-| `PUBLIC_URL` | La dirección pública de la tienda para armar el enlace del correo. En Render no hace falta: se usa `RENDER_EXTERNAL_URL`. |
+| `MP_ACCESS_TOKEN` | La credencial de la cuenta vendedora **de prueba** de Mercado Pago. Sin ella, la opción de pago en línea no aparece. |
+| `MP_WEBHOOK_SECRET` | La clave secreta de los avisos (webhooks) de Mercado Pago, para comprobar que el aviso es de verdad suyo. Sin ella, los avisos se rechazan. |
+| `PUBLIC_URL` | La dirección pública de la tienda para armar el enlace del correo y las direcciones de regreso del pago. En Render no hace falta: se usa `RENDER_EXTERNAL_URL`. |
 | `PORT` | Lo pone Render. |
 
 Usa [`.env.example`](.env.example) como guía y nunca subas claves reales a GitHub. La ruta `/health` dice si el servicio está en pie.
@@ -165,16 +168,18 @@ Usa [`.env.example`](.env.example) como guía y nunca subas claves reales a GitH
 | `/recover`, `/reset-password` | Pedir el enlace de recuperación y elegir la contraseña nueva |
 | `POST /api/account/forgot-password`, `POST /api/account/reset-password` | Envía el enlace (responde igual exista o no el correo) y cambia la contraseña con él |
 | `/admin/products`, `/admin/orders` | Panel de productos y pedidos |
-| `POST /api/orders` | Guarda un pedido (el servidor calcula los precios) |
+| `POST /api/orders` | Guarda un pedido (el servidor calcula los precios); con Mercado Pago devuelve el enlace de pago |
+| `/pago/resultado` | Adonde vuelve el cliente después de pagar; consulta el pago a Mercado Pago |
+| `POST /api/pagos/mercadopago` | Recibe los avisos de Mercado Pago (con firma) |
 | `/api/products` | Catálogo en JSON |
 | `POST /api/asistente/chat` | Pregunta al asistente; en el panel, `POST /admin/api/asistente/chat` |
 | `/health` | Estado del servicio |
 
 ## Pruebas
 
-**50 pruebas con `node:test`** en 9 archivos: páginas y rutas, protección del panel, pedidos (precio calculado en el servidor, tallas y cantidades inválidas), validaciones, el importador de precios, las exportaciones, el enlace con el asistente y la recuperación de contraseña. Esas 10 últimas levantan un servidor falso que hace de Brevo, así comprueban el correo que se enviaría sin mandar correos reales: el enlace que sirve una sola vez, el vencido, el inventado, que se cierren las sesiones y que la respuesta no deje saber qué correos tienen cuenta.
+**62 pruebas con `node:test`** en 10 archivos: páginas y rutas, protección del panel, pedidos (precio calculado en el servidor, tallas y cantidades inválidas), validaciones, el importador de precios, las exportaciones, el enlace con el asistente y la recuperación de contraseña. Esas 10 últimas levantan un servidor falso que hace de Brevo, así comprueban el correo que se enviaría sin mandar correos reales: el enlace que sirve una sola vez, el vencido, el inventado, que se cierren las sesiones y que la respuesta no deje saber qué correos tienen cuenta. Las 12 de pagos hacen lo mismo con un Mercado Pago falso: que se cobren los precios del servidor, que una firma falsa reciba 401, que un pago con otro valor, otra moneda o de otro pedido no apruebe nada, que un aviso repetido no cambie nada y que la página de regreso no crea en el estado escrito en la dirección.
 
-Tres de ellas corren contra un **PostgreSQL real**: que `structure.sql` y `data.sql` funcionen, el CRUD con Sequelize (incluida la recuperación de contraseña, con dos intentos al mismo tiempo sobre el mismo enlace) y la migración de los datos del esquema anterior. Usan `TEST_DATABASE_URL`, crean bases temporales `visag_test_*` y las borran al terminar. Sin esa variable se saltan. **Nunca uses la base de producción.**
+Tres de ellas corren contra un **PostgreSQL real**: que `structure.sql` y `data.sql` funcionen, el CRUD con Sequelize (incluida la recuperación de contraseña, con dos intentos al mismo tiempo sobre el mismo enlace, y los pagos, con dos avisos al mismo tiempo sobre el mismo pago) y la migración de los datos del esquema anterior. Usan `TEST_DATABASE_URL`, crean bases temporales `visag_test_*` y las borran al terminar. Sin esa variable se saltan. **Nunca uses la base de producción.**
 
 Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tienda desde afuera, como un cliente, con Playwright y Postman. Lo que falta revisar está en [Pruebas y limitaciones](docs/PRUEBAS_Y_LIMITACIONES.md).
 
@@ -189,6 +194,7 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 7. **Medir en la página publicada.** Con varias hojas de estilo, lo que se ve es la última regla que se aplica, no lo que dice un archivo.
 8. **Pensar en lo que ya está en línea.** Para agregar tallas a los zapatos no bastaba con cambiar el archivo de productos: producción no se vuelve a cargar desde ahí, y VisagStock ya tenía pares registrados como «Única». Lo ensayé primero en una copia local.
 9. **Un enlace de recuperación es una llave.** Lo traté como las sesiones: solo guardo su huella, vence en 30 minutos y se borra con una sola sentencia (`DELETE … RETURNING`), así dos clics al mismo tiempo no lo pueden usar dos veces. Va después del `#` de la dirección, que el navegador nunca manda al servidor, y la página lo quita de la barra apenas lo lee.
+10. **En un pago no se le cree al navegador.** La dirección de regreso de Mercado Pago dice `status=approved`, pero cualquiera la puede escribir. Por eso el servidor pregunta a Mercado Pago por el pago y revisa que sea de ese pedido, por el mismo valor y en pesos. Los avisos automáticos llegan con una firma HMAC-SHA256 que compruebo antes de hacerles caso.
 
 ## Problemas que tuve y cómo los resolví
 
@@ -209,10 +215,12 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 | No podía enviar el correo de recuperación desde Render con Gmail. | El plan gratis de Render bloquea la salida por SMTP. | Lo envío por la API de Brevo, que va por HTTPS como cualquier página. |
 | Pedir el enlace con el correo de otra persona dejaba ver si tenía cuenta. | Enviar el correo tarda, así que la respuesta llegaba más tarde cuando el correo existía. | El correo se envía después de responder, y la respuesta es la misma en los dos casos. |
 | Alguien podía cambiar la dirección del enlace del correo. | Armarlo con el `Host` que manda el navegador permite poner otro dominio. | En producción el enlace sale de `PUBLIC_URL` o `RENDER_EXTERNAL_URL`, nunca de la petición. |
+| Una base creada con el `structure.sql` anterior no aceptaba pedidos con Mercado Pago. | La columna `payment_method` tenía una regla `CHECK` con solo tres métodos. | Un paso de `database/setup.js` que se aplica una sola vez agrega las columnas del pago y cambia esa regla. Lo probé con una base creada con la estructura vieja. |
+| Mercado Pago puede mandar el mismo aviso varias veces o en desorden. | Un intento rechazado podía llegar después del pago aprobado. | Si el pedido ya está pagado con otro pago, el aviso se ignora; si nada cambia, no se escribe nada. |
 
 ## Lo que falta
 
 - Un dominio propio para el correo. Brevo no deja autenticar un remitente de Gmail, así que el mensaje puede caer en spam.
-- Cobrar en línea con una pasarela de pagos.
+- Pasar Mercado Pago a cobros reales: hoy solo funciona con cuentas de prueba.
 
 > **Licencia:** este repositorio no tiene licencia de reutilización. Los nombres, logotipos y fotografías pertenecen a sus titulares; que estén en mi portafolio no autoriza usarlos sin permiso.

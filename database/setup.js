@@ -172,6 +172,21 @@ async function fillDescriptions(transaction) {
   return { descriptions: count };
 }
 
+async function onlinePayments(transaction) {
+  const { sequelize } = db.models;
+  const statements = [
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status VARCHAR(20) NOT NULL DEFAULT 'sin_pago'",
+    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_id VARCHAR(40) NULL',
+    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ NULL',
+    'ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_method_check',
+    "ALTER TABLE orders ADD CONSTRAINT orders_payment_method_check CHECK (payment_method IN ('contraentrega', 'nequi', 'tarjeta', 'mercadopago'))",
+    'ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_status_check',
+    "ALTER TABLE orders ADD CONSTRAINT orders_payment_status_check CHECK (payment_status IN ('sin_pago', 'pendiente', 'aprobado', 'rechazado', 'reembolsado'))",
+  ];
+  for (const sql of statements) await sequelize.query(sql, { transaction });
+  return { columns: 3 };
+}
+
 async function initialize() {
   const { sequelize, Product, User, Category } = db.connect();
   await sequelize.authenticate();
@@ -206,6 +221,7 @@ async function initialize() {
     await runOnce('catalog-fill-2026-11', transaction, () => fillCatalogGaps(transaction));
     await runOnce('descriptions-2026-11', transaction, () => fillDescriptions(transaction));
     await runOnce('shoe-sizes-2026-11', transaction, () => fillCatalogGaps(transaction));
+    await runOnce('online-payments-2026-12', transaction, () => onlinePayments(transaction));
     await syncSequence(transaction);
   });
 }

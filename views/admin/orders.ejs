@@ -35,7 +35,7 @@
           <td><%= o.shipping.city %>, <%= o.shipping.department %></td>
           <td><%= o.itemCount %></td>
           <td><%= money(o.subtotal) %><% if (o.hasUnpriced) { %><br><span class="admin-no-price">+ por confirmar</span><% } %></td>
-          <td><span class="order-status order-status-<%= o.status %>"><%= o.statusLabel %></span></td>
+          <td><span class="order-status order-status-<%= o.status %>"><%= o.statusLabel %></span><% if (o.paymentMethod === 'mercadopago') { %><br><span class="pay-status pay-status-<%= o.paymentStatus %>"><%= o.paymentStatusLabel %></span><% } %></td>
           <td><a class="admin-edit" href="/admin/orders/<%= o.number %>">Ver ↗</a></td>
         </tr>
       <% }) %>
