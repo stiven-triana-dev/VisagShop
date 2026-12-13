@@ -25,3 +25,4 @@ data/users.json
 data/orders.json
 data/orders.json.*.tmp
 public/img/uploads/
+coverage/

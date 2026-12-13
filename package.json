@@ -14,7 +14,8 @@
     "test:db": "node --test tests/database.test.js",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:cobertura": "c8 --all --src . --exclude \"tests/**\" --exclude \"public/**\" --exclude \"eslint.config.*\" --exclude \"coverage/**\" --reporter text-summary --reporter text node --test tests/*.test.js"
   },
   "dependencies": {
     "ejs": "^3.1.10",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "c8": "^12.0.0",
     "eslint": "9.39.5",
     "globals": "15.15.0",
     "prettier": "3.10.1",
