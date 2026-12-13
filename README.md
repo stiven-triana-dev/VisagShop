@@ -63,6 +63,7 @@ Las capturas son de mi copia local, con datos de demostración y sin datos de cl
 | **express-validator** | Validar en el servidor | Las mismas reglas del navegador se repiten en el servidor, que es donde no se pueden saltar. |
 | **scrypt (de Node)** | Guardar contraseñas | Viene con Node, usa sal aleatoria y es lento a propósito para que adivinar sea caro. |
 | **node:test** | Pruebas | Viene con Node, sin instalar nada más. |
+| **c8** | Cobertura de código | Usa la cobertura que ya mide Node y, con `--all`, también cuenta los archivos que ninguna prueba carga. |
 | **Prettier + ESLint** | Formato y reglas del código | Mi código era muy compacto y difícil de leer para otra persona. |
 | **GitHub Actions** | Correr pruebas, formato y reglas en cada cambio | Es gratis y levanta un PostgreSQL de verdad para las pruebas de la base. |
 | **Render** | Publicarla | Plan gratis y se actualiza solo cuando subo a `main`. |
@@ -181,6 +182,8 @@ Usa [`.env.example`](.env.example) como guía y nunca subas claves reales a GitH
 
 Tres de ellas corren contra un **PostgreSQL real**: que `structure.sql` y `data.sql` funcionen, el CRUD con Sequelize (incluida la recuperación de contraseña, con dos intentos al mismo tiempo sobre el mismo enlace, y los pagos, con dos avisos al mismo tiempo sobre el mismo pago) y la migración de los datos del esquema anterior. Usan `TEST_DATABASE_URL`, crean bases temporales `visag_test_*` y las borran al terminar. Sin esa variable se saltan. **Nunca uses la base de producción.**
 
+**Cobertura (medida en GitHub Actions el 12 de diciembre de 2026): 85 % de las líneas, 76 % de las ramas y 88 % de las funciones del servidor.** La mide `c8` con `--all`, así que también cuenta los archivos que ninguna prueba abre. Si baja de 83 % en líneas, 73 % en ramas u 86 % en funciones, el CI falla. El JavaScript del navegador (`public/js`) no entra en esa cuenta, porque lo prueba VisagQA desde el navegador.
+
 Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tienda desde afuera, como un cliente, con Playwright y Postman. Lo que falta revisar está en [Pruebas y limitaciones](docs/PRUEBAS_Y_LIMITACIONES.md).
 
 ## Lo que aprendí
@@ -196,6 +199,7 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 9. **Un enlace de recuperación es una llave.** Lo traté como las sesiones: solo guardo su huella, vence en 30 minutos y se borra con una sola sentencia (`DELETE … RETURNING`), así dos clics al mismo tiempo no lo pueden usar dos veces. Va después del `#` de la dirección, que el navegador nunca manda al servidor, y la página lo quita de la barra apenas lo lee.
 10. **En un pago no se le cree al navegador.** La dirección de regreso de Mercado Pago dice `status=approved`, pero cualquiera la puede escribir. Por eso el servidor pregunta a Mercado Pago por el pago y revisa que sea de ese pedido, por el mismo valor y en pesos. Los avisos automáticos llegan con una firma HMAC-SHA256 que compruebo antes de hacerles caso.
 11. **Lo publicado también se vence.** Que funcione hoy no basta: una llave sin uso, una versión sin fijar o una versión de Node sin soporte la rompen sin que nadie toque el código. Por eso fijé las versiones, uso la llave de Brevo cada día y anoté abajo cuándo hay que actualizar.
+12. **Una cobertura que solo cuenta lo que se carga engaña.** La cobertura que trae Node daba 69 %, pero solo contaba los archivos que alguna prueba abría. Con `c8 --all`, que también cuenta los que nadie abre, bajó a 59 % sin base de datos. Con las pruebas de PostgreSQL llega a 85 %, y ese es el número que publico.
 
 ## Problemas que tuve y cómo los resolví
 

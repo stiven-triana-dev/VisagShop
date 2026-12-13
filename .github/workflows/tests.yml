@@ -42,5 +42,6 @@ jobs:
         run: |
           npm run test:cobertura | tee cobertura.txt
           { echo '### Cobertura de código'; echo '```'; grep -A5 'Coverage summary' cobertura.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          npx c8 check-coverage --lines 83 --branches 73 --functions 86
         env:
           TEST_DATABASE_URL: postgresql://visag:visag_ci@localhost:5432/postgres
