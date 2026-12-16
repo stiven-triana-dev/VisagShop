@@ -1,0 +1,73 @@
+name: Imagen Docker
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    name: Construir y probar la imagen
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: visag
+          POSTGRES_PASSWORD: visag_ci
+          POSTGRES_DB: visagshop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir
+        run: docker build -t visagshop .
+      - name: Arrancar con PostgreSQL y 512 MB
+        run: |
+          docker run -d --name tienda --network host --memory=512m \
+            -e DATABASE_URL=postgresql://visag:visag_ci@localhost:5432/visagshop \
+            visagshop
+      - name: Revisar que responde, que muestra el catálogo y que no corre como root
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/health | grep -q '"status":"ok"'
+          curl -fsS http://localhost:3000/products | grep -q 'href="/products/p'
+          test "$(docker exec tienda whoami)" = "node"
+          docker exec tienda sh -c 'grep -c "BEGIN CERTIFICATE" "$NODE_EXTRA_CA_CERTS"'
+          docker exec tienda sh -c 'test ! -e tests && test ! -e .git && test ! -e node_modules/eslint'
+          docker image inspect visagshop --format 'Tamaño: {{.Size}} bytes' >> "$GITHUB_STEP_SUMMARY"
+      - name: Registro del contenedor
+        if: always()
+        run: docker logs tienda 2>&1 | tail -40
+
+  publicar:
+    name: Publicar en ghcr.io
+    needs: probar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Entrar al registro de GitHub
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Construir y subir
+        run: |
+          imagen=ghcr.io/stiven-triana-dev/visagshop
+          docker build \
+            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
+            --label org.opencontainers.image.description="VisagShop, tienda de ropa urbana (Node.js 24)" \
+            -t $imagen:latest -t $imagen:${{ github.sha }} .
+          docker push $imagen:latest
+          docker push $imagen:${{ github.sha }}

@@ -1,0 +1,25 @@
+services:
+  visagshop:
+    image: ghcr.io/stiven-triana-dev/visagshop:latest
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - '3000'
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - visagshop
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_configuracion:/config
+
+volumes:
+  caddy_datos:
+  caddy_configuracion:
