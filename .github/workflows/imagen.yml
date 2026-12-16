@@ -43,7 +43,8 @@ jobs:
           curl -fsS http://localhost:3000/health | grep -q '"status":"ok"'
           curl -fsS http://localhost:3000/products | grep -q 'href="/products/p'
           test "$(docker exec tienda whoami)" = "node"
-          docker exec tienda sh -c 'grep -c "BEGIN CERTIFICATE" "$NODE_EXTRA_CA_CERTS"'
+          docker exec tienda sh -c 'test "$(grep -c "BEGIN CERTIFICATE" "$NODE_EXTRA_CA_CERTS")" -gt 10'
+          ! docker logs tienda 2>&1 | grep -q "Ignoring extra certs"
           docker exec tienda sh -c 'test ! -e tests && test ! -e .git && test ! -e node_modules/eslint'
           docker image inspect visagshop --format 'Tamaño: {{.Size}} bytes' >> "$GITHUB_STEP_SUMMARY"
       - name: Registro del contenedor

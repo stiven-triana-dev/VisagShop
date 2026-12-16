@@ -3,9 +3,12 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
     NODE_EXTRA_CA_CERTS=/app/certificados/rds-global-bundle.pem
-ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/certificados/rds-global-bundle.pem
+ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/certificados/rds-global-bundle.pem
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN chmod 755 /app/certificados \
+ && chmod 644 /app/certificados/rds-global-bundle.pem \
+ && npm ci --omit=dev \
+ && npm cache clean --force
 COPY --chown=node:node . .
 USER node
 EXPOSE 3000
