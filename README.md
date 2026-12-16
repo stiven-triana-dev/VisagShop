@@ -200,6 +200,7 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 10. **En un pago no se le cree al navegador.** La dirección de regreso de Mercado Pago dice `status=approved`, pero cualquiera la puede escribir. Por eso el servidor pregunta a Mercado Pago por el pago y revisa que sea de ese pedido, por el mismo valor y en pesos. Los avisos automáticos llegan con una firma HMAC-SHA256 que compruebo antes de hacerles caso.
 11. **Lo publicado también se vence.** Que funcione hoy no basta: una llave sin uso, una versión sin fijar o una versión de Node sin soporte la rompen sin que nadie toque el código. Por eso fijé las versiones, uso la llave de Brevo cada día y anoté abajo cuándo hay que actualizar.
 12. **Una cobertura que solo cuenta lo que se carga engaña.** La cobertura que trae Node daba 69 %, pero solo contaba los archivos que alguna prueba abría. Con `c8 --all`, que también cuenta los que nadie abre, bajó a 59 % sin base de datos. Con las pruebas de PostgreSQL llega a 85 %, y ese es el número que publico.
+13. **Que una prueba pase no significa que el archivo se pueda usar.** El certificado de RDS estaba dentro de la imagen, pero sin permiso de lectura para el usuario `node`. La prueba que cuenta los certificados *desde dentro* del contenedor, con el mismo usuario de la tienda, fue la que lo encontró.
 
 ## Problemas que tuve y cómo los resolví
 
@@ -226,6 +227,22 @@ Además, [VisagQA](https://github.com/stiven-triana-dev/VisagQA) prueba la tiend
 | La llave de Brevo se apaga si pasan 90 días sin usarse. | En una tienda pequeña puede pasar un trimestre sin que nadie pida recuperar su contraseña. | Al arrancar y una vez al día la tienda pide a Brevo una plantilla de correo transaccional, sin enviar nada. Primero consultaba la cuenta, pero el registro mostró que la llave no tiene ese permiso (`not authorized for resource "account"`): la llave solo puede manejar correos transaccionales, y así debe seguir. La revisión diaria de VisagQA la despierta cada mañana, así que la consulta se hace aunque nadie la visite. |
 | Render instalaba los paquetes con `yarn` y sin archivo de versiones. | El comando de construcción de Render no era el de `render.yaml`, y `yarn` ignora `package-lock.json`. | Construir con `npm ci`, que instala exactamente las versiones probadas. |
 | El paquete `pg` avisaba que `sslmode=require` cambiará de significado. | En su próxima versión grande `require` dejará de verificar el certificado del servidor. | `database/connectionUrl.js` lo cambia a `verify-full`, que es lo que ya hacía, para que no cambie en silencio al actualizar. |
+| La prueba de la imagen falló con «Permission denied» al leer el certificado de RDS. | `ADD --chmod=644` también le quitó a la carpeta el permiso de entrada, y sin ese permiso no se lee nada de lo que tiene adentro. En AWS, Node habría ignorado el certificado y la tienda no se habría podido conectar a RDS. | Descargo el archivo con `ADD` y luego pongo `755` a la carpeta y `644` al archivo con `chmod`. La prueba revisa que haya más de 10 certificados y que Node no diga que los ignoró. |
+| Las pruebas de la imagen fallaban al descargar PostgreSQL. | Docker Hub respondía `429` y el espejo público de Amazon «Data limit exceeded»: las máquinas de GitHub comparten dirección y agotan el cupo de descargas anónimas. | Uso el PostgreSQL que ya viene instalado en la máquina de GitHub Actions y solo lo enciendo, así esa prueba no depende de ningún registro. |
+
+## Despliegue en AWS (en preparación)
+
+La tienda pública sigue en Render y Neon. Aparte estoy preparando una **copia en AWS** para aprender infraestructura en la nube: un servidor EC2 con Docker, la base en RDS, copias de seguridad en S3, alarmas en CloudWatch y permisos con IAM. Lo voy haciendo por fases; aquí va lo que ya está hecho.
+
+**Fase 3, la imagen Docker (hecha):**
+
+- `Dockerfile`: Node 24 en Alpine, solo las dependencias de producción (`npm ci --omit=dev`), el usuario `node` en vez de root y un `HEALTHCHECK` contra `/health`.
+- Con base de datos no necesita volumen: las fotos subidas se guardan en PostgreSQL y, si la base está vacía, el catálogo se carga solo al arrancar.
+- Trae el paquete oficial de certificados de RDS (`NODE_EXTRA_CA_CERTS`). La tienda verifica la conexión segura de forma estricta (`verify-full`) y Node no reconoce por defecto la autoridad que firma los certificados de RDS.
+- `deploy/aws/docker-compose.prod.yml`: la tienda más **Caddy**, que saca el certificado HTTPS solo. `deploy/aws/.env.example` lista las variables; los valores reales viven solo en el servidor.
+- CI (`imagen.yml`): construye la imagen, la arranca con PostgreSQL y 512 MB de memoria y revisa que `/health` diga `ok`, que el catálogo tenga productos, que no corra como root, que pueda leer los certificados de RDS y que no lleve pruebas, `.git` ni herramientas de desarrollo. Al fusionar a `main`, publica la imagen en `ghcr.io/stiven-triana-dev/visagshop`.
+
+**Lo que falta:** la cuenta de AWS (necesita una tarjeta para verificar la cuenta, así que lo haré con un entorno de práctica de AWS sin tarjeta), y después la red, RDS, EC2, S3, CloudWatch y el *runbook* de soporte.
 
 ## Mantenimiento
 
