@@ -38,6 +38,34 @@ jobs:
           ! docker logs tienda 2>&1 | grep -q "Ignoring extra certs"
           docker exec tienda sh -c 'test ! -e tests && test ! -e .git && test ! -e node_modules/eslint'
           docker image inspect visagshop --format 'Tamaño: {{.Size}} bytes' >> "$GITHUB_STEP_SUMMARY"
+      - name: Sacar una copia, subirla a un S3 simulado y restaurarla en otra base
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/s3"
+          cat > "$RUNNER_TEMP/bin/aws" <<'SIMULADO'
+          #!/usr/bin/env bash
+          origen="$3"; destino="$4"
+          a() { case "$1" in s3://*) echo "$RUNNER_TEMP/s3/${1#s3://}";; *) echo "$1";; esac; }
+          mkdir -p "$(dirname "$(a "$destino")")"
+          cp "$(a "$origen")" "$(a "$destino")"
+          SIMULADO
+          chmod +x "$RUNNER_TEMP/bin/aws"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          printf 'DATABASE_URL=postgresql://visag:visag_ci@localhost:5432/visagshop\nBUCKET_COPIAS=copias-prueba\n' > deploy/aws/.env
+          sudo -u postgres psql -c "CREATE DATABASE visagshop_restaurada OWNER visag;"
+          ./deploy/aws/copia.sh | tee copia.txt
+          archivo="$(ls "$RUNNER_TEMP/s3/copias-prueba/diarias/")"
+          ./deploy/aws/restaurar.sh "$archivo" postgresql://visag:visag_ci@localhost:5432/visagshop_restaurada
+          original=$(psql postgresql://visag:visag_ci@localhost:5432/visagshop -tAc 'SELECT count(*) FROM products')
+          restaurada=$(psql postgresql://visag:visag_ci@localhost:5432/visagshop_restaurada -tAc 'SELECT count(*) FROM products')
+          echo "Productos: original $original, restaurada $restaurada"
+          test "$original" -gt 100 && test "$original" = "$restaurada"
+          sed -n '/^```sql$/,/^```$/p' docs/runbook-aws.md | sed '1d;$d' > consultas.sql
+          test "$(grep -c ';' consultas.sql)" -eq 5
+          psql postgresql://visag:visag_ci@localhost:5432/visagshop -v ON_ERROR_STOP=1 -f consultas.sql > /dev/null
+          if ./deploy/aws/restaurar.sh "$archivo" postgresql://visag:visag_ci@localhost:5432/visagshop; then
+            echo "restaurar.sh dejó sobrescribir la base de producción sin confirmar"
+            exit 1
+          fi
       - name: Registro del contenedor
         if: always()
         run: docker logs tienda 2>&1 | tail -40

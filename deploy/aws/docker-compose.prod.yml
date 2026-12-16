@@ -1,11 +1,13 @@
 services:
   visagshop:
+    container_name: visagshop
     image: ghcr.io/stiven-triana-dev/visagshop:latest
     restart: unless-stopped
     env_file: .env
     expose:
       - '3000'
   caddy:
+    container_name: caddy
     image: public.ecr.aws/docker/library/caddy:2-alpine
     restart: unless-stopped
     depends_on:
