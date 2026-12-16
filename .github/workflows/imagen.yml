@@ -11,22 +11,13 @@ jobs:
   probar:
     name: Construir y probar la imagen
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:16
-        env:
-          POSTGRES_USER: visag
-          POSTGRES_PASSWORD: visag_ci
-          POSTGRES_DB: visagshop
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@v7
+      - name: Encender el PostgreSQL que trae la máquina
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -c "CREATE USER visag WITH PASSWORD 'visag_ci';"
+          sudo -u postgres psql -c "CREATE DATABASE visagshop OWNER visag;"
       - name: Construir
         run: docker build -t visagshop .
       - name: Arrancar con PostgreSQL y 512 MB
