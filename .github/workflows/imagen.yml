@@ -70,6 +70,30 @@ jobs:
         if: always()
         run: docker logs tienda 2>&1 | tail -40
 
+  instalacion:
+    name: Probar el script de instalación del servidor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar como en la EC2, con los archivos de esta rama
+        run: sudo ORIGEN="$PWD/deploy/aws" DESTINO="$RUNNER_TEMP/despliegue" ./deploy/aws/instalar.sh
+      - name: Revisar lo que dejó instalado
+        run: |
+          d="$RUNNER_TEMP/despliegue"
+          for f in docker-compose.prod.yml Caddyfile .env copia.sh restaurar.sh; do test -f "$d/$f"; done
+          test "$(sudo stat -c %a "$d/.env")" = "600"
+          test -x "$d/copia.sh"
+          grep -q "CRON_TZ=America/Bogota" /etc/cron.d/visagshop-copia
+          grep -q "$d/copia.sh" /etc/cron.d/visagshop-copia
+          command -v psql && command -v aws && docker compose version
+          sudo sh -c "printf 'DOMINIO=prueba.localhost\nDATABASE_URL=postgresql://u:c@db:5432/v\n' > '$d/.env'"
+          sudo docker compose -f "$d/docker-compose.prod.yml" --project-directory "$d" config > /dev/null
+      - name: Correrlo otra vez no daña nada
+        run: |
+          d="$RUNNER_TEMP/despliegue"
+          sudo ORIGEN="$PWD/deploy/aws" DESTINO="$d" ./deploy/aws/instalar.sh
+          sudo grep -q "DOMINIO=prueba.localhost" "$d/.env"
+
   publicar:
     name: Publicar en ghcr.io
     needs: probar
