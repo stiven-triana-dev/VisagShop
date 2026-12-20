@@ -109,14 +109,11 @@ test('pedir el enlace envía un correo por la API de Brevo y solo guarda la huel
   assert.deepEqual(mail.body.to, [{ email, name: 'Lucía' }]);
   assert.match(mail.body.subject, /Recupera tu contraseña/);
   const token = tokenOf(mail);
-  assert.match(
-    mail.body.htmlContent,
-    new RegExp(`href="https://tienda\\.visag\\.test/reset-password#${token}"`),
-  );
+  assert.ok(mail.body.htmlContent.includes(`href="https://tienda.visag.test/reset-password#${token}"`));
   assert.match(mail.body.textContent, /vence en 30 minutos/);
   const saved = fs.readFileSync(resetsFile(), 'utf8');
-  assert.doesNotMatch(saved, new RegExp(token), 'el enlace no se guarda tal cual');
-  assert.match(saved, new RegExp(crypto.createHash('sha256').update(token).digest('hex')));
+  assert.ok(!saved.includes(token), 'el enlace no se guarda tal cual');
+  assert.ok(saved.includes(crypto.createHash('sha256').update(token).digest('hex')));
 });
 
 test('la respuesta es igual exista o no el correo, y al desconocido no se le escribe', async () => {

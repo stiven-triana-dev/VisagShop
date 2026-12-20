@@ -197,7 +197,7 @@ app.use('/products', productRoutes);
 app.use('/', pages);
 app.use(notFound);
 app.use((err, req, res, next) => {
-  console.error(`Solicitud ${req.method} ${req.path}:`, err.message);
+  console.error('Solicitud %s %s: %s', req.method, req.path, err.message);
   if (res.headersSent) return next(err);
   const status = err.type === 'entity.too.large' ? 413 : 503;
   if (req.path === '/health') return res.status(503).json({ status: 'unavailable' });
