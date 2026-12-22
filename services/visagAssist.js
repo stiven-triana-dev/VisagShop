@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('node:crypto');
+const clientIp = require('../middleware/clientIp');
 
 const ISSUER = 'visagshop';
 const AUDIENCE = 'visagassist';
@@ -108,7 +109,7 @@ async function call(path, { method = 'GET', body, pass, fetchImpl = fetch } = {}
 
 async function ask(req, { mensaje, conversacion_id }, { admin = false, fetchImpl } = {}) {
   const { secret } = settings();
-  const pass = signPass(identityFor(req, { admin }), secret, { ip: req.ip });
+  const pass = signPass(identityFor(req, { admin }), secret, { ip: clientIp(req) });
   const data = await call('/api/v1/chat', {
     method: 'POST',
     body: { mensaje, conversacion_id: conversacion_id || null },

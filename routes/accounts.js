@@ -13,6 +13,19 @@ const loginLimit = limitRequests({ max: 12, windowMs: 15 * 60 * 1000, namespace:
 const registerLimit = limitRequests({ max: 5, windowMs: 60 * 60 * 1000, namespace: 'register' });
 const forgotLimit = limitRequests({ max: 5, windowMs: 15 * 60 * 1000, namespace: 'forgot' });
 const resetLimit = limitRequests({ max: 10, windowMs: 15 * 60 * 1000, namespace: 'reset' });
+const customerId = (req) => req.customer.id;
+const profileLimit = limitRequests({
+  max: 20,
+  windowMs: 15 * 60 * 1000,
+  namespace: 'profile',
+  by: customerId,
+});
+const passwordLimit = limitRequests({
+  max: 10,
+  windowMs: 15 * 60 * 1000,
+  namespace: 'password',
+  by: customerId,
+});
 router.post(
   '/register',
   registerLimit,
@@ -41,6 +54,20 @@ router.post(
 router.post('/logout', onlyCustomer, sameOrigin, wrap(controller.logout));
 router.get('/me', wrap(controller.sessionInfo));
 router.get('/profile', onlyCustomer, wrap(controller.profile));
-router.put('/profile', onlyCustomer, sameOrigin, validate(rules.profile), wrap(controller.updateProfile));
-router.put('/password', onlyCustomer, sameOrigin, validate(rules.password), wrap(controller.updatePassword));
+router.put(
+  '/profile',
+  onlyCustomer,
+  sameOrigin,
+  profileLimit,
+  validate(rules.profile),
+  wrap(controller.updateProfile),
+);
+router.put(
+  '/password',
+  onlyCustomer,
+  sameOrigin,
+  passwordLimit,
+  validate(rules.password),
+  wrap(controller.updatePassword),
+);
 module.exports = router;

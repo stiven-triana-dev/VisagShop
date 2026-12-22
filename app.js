@@ -199,16 +199,15 @@ app.use(notFound);
 app.use((err, req, res, next) => {
   console.error('Solicitud %s %s: %s', req.method, req.path, err.message);
   if (res.headersSent) return next(err);
-  const status = err.type === 'entity.too.large' ? 413 : 503;
+  const clientError = err.status >= 400 && err.status < 500;
+  const status = clientError ? err.status : 503;
+  const message = clientError
+    ? 'No pudimos leer la solicitud. Revisa los datos e intenta de nuevo.'
+    : 'La tienda está temporalmente no disponible. Intenta nuevamente.';
   if (req.path === '/health') return res.status(503).json({ status: 'unavailable' });
   if (req.path.startsWith('/api/') || ['POST', 'PUT', 'DELETE'].includes(req.method))
-    return res
-      .status(status)
-      .json({ ok: false, error: 'Servicio temporalmente no disponible. Intenta de nuevo.' });
-  res
-    .status(status)
-    .type('text/plain')
-    .send('La tienda está temporalmente no disponible. Intenta nuevamente.');
+    return res.status(status).json({ ok: false, error: message });
+  res.status(status).type('text/plain').send(message);
 });
 async function start() {
   if (cloud) await database.initialize();
