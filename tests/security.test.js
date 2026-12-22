@@ -168,6 +168,34 @@ test('el perfil no sirve para averiguar sin límite qué correos tienen cuenta',
   assert.equal(statuses.at(-1), 429);
 });
 
+test('cambiar el correo pide la contraseña actual y no revela qué correos existen', async () => {
+  const mia = await account('mia');
+  const otra = await account('otra');
+  const save = (body) =>
+    call('/api/account/profile', {
+      method: 'PUT',
+      cookie: mia.cookie,
+      body: { firstName: 'Mía', lastName: 'Prueba', phone: '', email: 'ladron@example.test', ...body },
+    });
+  for (const extra of [{}, { currentPassword: 'Falsa123!' }, { currentPassword: { length: 1 } }]) {
+    const r = await save(extra);
+    assert.equal(r.status, 400, r.text);
+    assert.match(r.json.errors.currentPassword, /contraseña actual/);
+  }
+  const taken = await save({ email: otra.email });
+  assert.match(taken.json.errors.currentPassword, /contraseña actual/);
+  assert.equal(taken.json.errors.email, undefined);
+  assert.equal((await call('/api/account/me', { cookie: mia.cookie })).json.user.email, mia.email);
+
+  assert.equal((await save({ email: mia.email.toUpperCase(), phone: '3001234567' })).status, 200);
+  const repeated = await save({ email: otra.email, currentPassword: PASSWORD });
+  assert.equal(repeated.status, 409);
+  assert.match(repeated.json.errors.email, /Ya existe/);
+  const changed = await save({ email: 'mia.nueva@example.test', currentPassword: PASSWORD });
+  assert.equal(changed.status, 200, changed.text);
+  assert.equal(changed.json.user.email, 'mia.nueva@example.test');
+});
+
 test('una petición mal escrita responde 400 y no aparenta que la tienda está caída', async () => {
   assert.equal((await call('/api/orders', { method: 'POST', raw: '{"items":' })).status, 400);
   assert.equal((await call('/products/%E0%A4%A')).status, 400);

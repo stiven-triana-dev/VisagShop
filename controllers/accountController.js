@@ -3,6 +3,7 @@ const model = require('../models/activeUsers');
 const session = require('../middleware/activeSession');
 const resets = require('../models/activePasswordResets');
 const mailer = require('../services/mailer');
+const rules = require('../validations/rules');
 const fail = (res, error, status = 400) => res.status(status).json({ ok: false, error });
 const cleanNext = (raw) =>
   typeof raw === 'string' &&
@@ -62,12 +63,15 @@ async function updateProfile(req, res) {
     res.set('Cache-Control', 'no-store');
     return res.json({ ok: true, user, message: 'Tu información se actualizó correctamente.' });
   } catch (err) {
-    if (err.code) console.error('Perfil:', err.message);
-    return fail(
-      res,
-      err.code ? 'No pudimos guardar los cambios.' : err.message,
-      err.message.includes('existe') ? 409 : 400,
-    );
+    if (err.code) {
+      console.error('Perfil:', err.message);
+      return fail(res, 'No pudimos guardar los cambios.');
+    }
+    const repeated = err.message.startsWith('Ya existe');
+    const field = repeated ? 'email' : err.message === rules.EMAIL_NEEDS_PASSWORD ? 'currentPassword' : null;
+    return res
+      .status(repeated ? 409 : 400)
+      .json({ ok: false, error: err.message, ...(field ? { errors: { [field]: err.message } } : {}) });
   }
 }
 async function updatePassword(req, res) {

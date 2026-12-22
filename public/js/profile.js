@@ -32,9 +32,11 @@
           avatar.textContent = (data.user.firstName.charAt(0) + data.user.lastName.charAt(0)).toUpperCase();
       }
       if (path.endsWith('/password')) form.reset();
+      return data.user || null;
     } catch (error) {
       message.className = 'profile-response is-error';
       message.textContent = error.message;
+      return null;
     } finally {
       button.disabled = false;
     }
@@ -42,6 +44,18 @@
 
   const personal = document.querySelector('#profile-form');
   if (personal) {
+    const { email, currentPassword } = personal.elements;
+    const passwordField = document.querySelector('#email-password');
+    const emailChanged = () => email.value.trim().toLowerCase() !== email.defaultValue.toLowerCase();
+    const refreshPassword = () => {
+      passwordField.hidden = !emailChanged();
+      if (passwordField.hidden) currentPassword.value = '';
+    };
+    refreshPassword();
+    email.addEventListener('input', refreshPassword);
+    personal.addEventListener('input', () => {
+      document.querySelector('#profile-response').textContent = '';
+    });
     const validator = attach(personal, {
       firstName: [
         r.required('El nombre es obligatorio.'),
@@ -54,6 +68,9 @@
       email: [
         r.required('El correo electrónico es obligatorio.'),
         r.email('Ingresa un correo válido (ejemplo@correo.com).'),
+      ],
+      currentPassword: [
+        (value) => (value || !emailChanged() ? null : 'Escribe tu contraseña actual para cambiar el correo.'),
       ],
       phone: [
         r.pattern(
@@ -71,7 +88,12 @@
           '/api/account/profile',
           'PUT',
           document.querySelector('#profile-response'),
-        );
+        ).then((user) => {
+          if (!user) return;
+          email.defaultValue = user.email;
+          email.value = user.email;
+          refreshPassword();
+        });
     });
   }
   const password = document.querySelector('#password-form');

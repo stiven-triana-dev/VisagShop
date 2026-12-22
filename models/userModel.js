@@ -125,6 +125,8 @@ function updateProfile(id, changes) {
   if (!validEmail.test(email) || email.length > rules.EMAIL_MAX)
     throw new Error('Correo electrónico no válido.');
   if (phone && !rules.PHONE.test(phone)) throw new Error('Teléfono no válido.');
+  if (email !== items[index].email && !checkPassword(items[index], changes.currentPassword))
+    throw new Error(rules.EMAIL_NEEDS_PASSWORD);
   if (items.some((u) => u.id !== id && u.email === email))
     throw new Error('Ya existe una cuenta con este correo.');
   items[index] = { ...items[index], firstName, lastName, email, phone, updatedAt: new Date().toISOString() };

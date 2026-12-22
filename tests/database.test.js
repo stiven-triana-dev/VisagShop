@@ -162,6 +162,23 @@ test('CRUD de productos y usuarios con Sequelize', { skip }, async () => {
     ).phone,
     '3001234567',
   );
+  const renamed = {
+    firstName: 'Ana M.',
+    lastName: 'Prueba',
+    email: 'ana.m@example.test',
+    phone: '3001234567',
+  };
+  await assert.rejects(users.updateProfile(user.id, renamed), /contraseña actual/);
+  await assert.rejects(
+    users.updateProfile(user.id, { ...renamed, currentPassword: 'Clave-falsa-1' }),
+    /contraseña actual/,
+  );
+  await users.updateProfile(user.id, { ...renamed, currentPassword: 'Clave-segura-1' });
+  await users.updateProfile(user.id, {
+    ...renamed,
+    email: 'ana@example.test',
+    currentPassword: 'Clave-segura-1',
+  });
   await users.changePassword(user.id, 'Clave-segura-1', 'Clave-segura-2', 'Clave-segura-2');
   assert.equal(await users.authenticate('ana@example.test', 'Clave-segura-1'), null);
   assert.equal((await users.authenticate('ana@example.test', 'Clave-segura-2')).firstName, 'Ana M.');

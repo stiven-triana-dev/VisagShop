@@ -72,13 +72,7 @@ const login = [email(), body('password').notEmpty().withMessage('La contraseña 
 const profile = [
   personName('firstName', 'nombre'),
   personName('lastName', 'apellido'),
-  email()
-    .bail()
-    .custom(async (value, { req }) => {
-      if (await users.emailExists(value, req.customer?.id))
-        throw new Error('Ya existe una cuenta con este correo.');
-      return true;
-    }),
+  email(),
   body('phone')
     .customSanitizer((v) => (typeof v === 'string' ? v.trim() : ''))
     .optional({ values: 'falsy' })

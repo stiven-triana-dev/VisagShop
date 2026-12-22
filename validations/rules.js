@@ -8,6 +8,7 @@ const PRODUCT_NAME_MIN = 5;
 const PRODUCT_NAME_MAX = 120;
 const DESCRIPTION_MIN = 20;
 const DESCRIPTION_MAX = 1000;
+const EMAIL_NEEDS_PASSWORD = 'Para cambiar el correo, escribe tu contraseña actual correctamente.';
 const PHONE = /^[+0-9 ()-]{7,25}$/;
 
 function passwordProblem(password) {
@@ -32,6 +33,7 @@ module.exports = {
   PRODUCT_NAME_MAX,
   DESCRIPTION_MIN,
   DESCRIPTION_MAX,
+  EMAIL_NEEDS_PASSWORD,
   PHONE,
   passwordProblem,
 };

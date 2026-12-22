@@ -15,6 +15,7 @@
           <label>Apellidos <input name="lastName" type="text" minlength="2" maxlength="75" required autocomplete="family-name" value="<%= customer.lastName %>"></label>
         </div>
         <label>Correo electrónico <input name="email" type="email" required maxlength="180" autocomplete="email" value="<%= customer.email %>"></label>
+        <label id="email-password" hidden>Contraseña actual <input name="currentPassword" type="password" maxlength="128" autocomplete="current-password"><span class="field-hint">Te la pedimos solo para cambiar el correo.</span></label>
         <label>Teléfono (opcional) <input name="phone" type="tel" maxlength="25" autocomplete="tel" placeholder="Ej. +57 301 000 0000" value="<%= customer.phone || '' %>"></label>
         <p class="profile-response" id="profile-response" role="status" aria-live="polite"></p>
         <button class="btn btn-dark" type="submit">GUARDAR CAMBIOS <span aria-hidden="true">↗</span></button>

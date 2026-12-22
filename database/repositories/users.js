@@ -119,6 +119,8 @@ async function updateProfile(id, changes) {
   checkProfile(data);
   const row = await db.models.User.findByPk(id);
   if (!row) throw new Error('No se encontró el usuario.');
+  if (data.email !== row.email && !checkPassword(row, changes?.currentPassword))
+    throw new Error(rules.EMAIL_NEEDS_PASSWORD);
   try {
     await row.update(data);
   } catch (error) {
