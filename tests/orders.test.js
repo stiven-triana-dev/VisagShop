@@ -40,6 +40,10 @@ const customer = {
 
 before(async () => {
   const { app } = require('../app');
+  const catalogFile = path.join(tmp, 'products.json');
+  const catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
+  catalog.find((p) => p.id === 'p099').tallas = [];
+  fs.writeFileSync(catalogFile, JSON.stringify(catalog));
   await new Promise((resolve) => {
     server = app.listen(0, '127.0.0.1', resolve);
   });
@@ -70,6 +74,34 @@ test('rechaza tallas que la prenda no tiene y productos inexistentes', async () 
   assert.match(r.body.errors.items, /ya no está disponible/);
 });
 
+test('exige la talla de cada prenda que tiene tallas', async () => {
+  const r = await send('/api/orders', {
+    ...customer,
+    items: [
+      { id: 'p042', talla: '28-8', cant: 1 },
+      { id: 'p098', talla: '', cant: 1 },
+    ],
+  });
+  assert.equal(r.status, 400);
+  assert.match(r.body.errors.items, /^Falta elegir la talla de .+/);
+});
+
+test('revisa la talla según las tallas de cada prenda', async () => {
+  const [items] = require('../validations/orderValidations').create;
+  const { validationResult } = require('express-validator');
+  const check = async (line) => {
+    const req = { body: { items: [{ cant: 1, ...line }] } };
+    await items.run(req);
+    return validationResult(req).array()[0]?.msg || 'ok';
+  };
+  assert.match(await check({ id: 'p098' }), /^Falta elegir la talla/);
+  assert.match(await check({ id: 'p098', talla: '   ' }), /^Falta elegir la talla/);
+  assert.match(await check({ id: 'p001', talla: '' }), /^Falta elegir la talla/);
+  assert.equal(await check({ id: 'p098', talla: '40' }), 'ok');
+  assert.equal(await check({ id: 'p099', talla: '' }), 'ok');
+  assert.match(await check({ id: 'p099', talla: 'XL' }), /talla XL no está disponible/);
+});
+
 test('guarda el pedido con número y con los precios del catálogo, no los del navegador', async () => {
   const r = await send('/api/orders', {
     ...customer,
@@ -82,7 +114,7 @@ test('guarda el pedido con número y con los precios del catálogo, no los del n
   assert.equal(r.body.code, 'VS-1001');
   assert.equal(r.body.subtotal, 130000 * 2 + 45000);
   assert.equal(r.body.mine, false);
-  const second = await send('/api/orders', { ...customer, items: [{ id: 'p098', talla: '', cant: 1 }] });
+  const second = await send('/api/orders', { ...customer, items: [{ id: 'p098', talla: '40', cant: 1 }] });
   assert.equal(second.body.code, 'VS-1002');
 });
 

@@ -83,6 +83,8 @@
 .checkout-product-info>a{font-size:12px;font-weight:800;line-height:1.45;display:block}
 .checkout-product-info>a:hover{color:#197eab}
 .checkout-product-info>span{display:block;color:#868b8b;font-size:10px;margin-top:4px;line-height:1.5}
+.checkout-product-info>.checkout-size-missing{color:#a43c2b;font-size:12px;font-weight:700}
+.checkout-size-missing a{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .checkout-product-info .qty-inline{display:flex;align-items:center;gap:0;margin-top:9px;width:max-content;border:1px solid #e0e2e1;border-radius:7px;overflow:hidden}
 .qty-inline button{border:0;background:#fff;height:24px;width:26px;font-size:15px;color:#252525}
 .qty-inline button:hover{background:#f1f1e8}

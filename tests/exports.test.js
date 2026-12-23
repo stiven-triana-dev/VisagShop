@@ -48,7 +48,7 @@ before(async () => {
   await post('/api/orders', {
     ...order,
     nombre: '=HYPERLINK("x")',
-    items: [{ id: 'p098', talla: '', cant: 1 }],
+    items: [{ id: 'p098', talla: '40', cant: 1 }],
   });
   await post('/api/account/register', {
     firstName: 'Camila',

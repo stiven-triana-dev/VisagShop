@@ -43,8 +43,12 @@ const create = [
           throw new Error('Hay una talla inválida en tu carrito.');
         const product = await products.find(line.id);
         if (!product) throw new Error('Una de las prendas ya no está disponible. Actualiza tu carrito.');
-        if (line.talla && product.tallas?.length && !product.tallas.includes(line.talla))
-          throw new Error(`La talla ${line.talla} no está disponible para ${product.nombre}.`);
+        const size = text(line.talla);
+        const sizes = product.tallas || [];
+        if (!size && sizes.length)
+          throw new Error(`Falta elegir la talla de ${product.nombre}. Escógela en la página de la prenda.`);
+        if (size && !sizes.includes(size))
+          throw new Error(`La talla ${size} no está disponible para ${product.nombre}.`);
       }
       return true;
     }),

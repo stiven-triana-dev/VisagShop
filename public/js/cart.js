@@ -35,6 +35,19 @@
       .map((item) => ({ item, p: catalog.get(item.id) }))
       .filter((row) => row.p);
   }
+  const hasSizes = (p) => Array.isArray(p.tallas) && p.tallas.length > 0;
+  function sizeProblem({ p, item }) {
+    if (!item.talla) return hasSizes(p) ? 'Falta elegir la talla.' : '';
+    return hasSizes(p) && p.tallas.includes(item.talla)
+      ? ''
+      : `La talla ${item.talla} ya no está disponible.`;
+  }
+  function sizeText({ p, item }) {
+    const problem = sizeProblem({ p, item });
+    if (problem)
+      return `<span class="checkout-size-missing">${escapeHTML(problem)} <a href="/products/${encodeURIComponent(p.id)}">${hasSizes(p) ? 'Elegir talla' : 'Ver prenda'} →</a></span>`;
+    return '';
+  }
   function calc(lines) {
     return {
       subtotal: lines.reduce(
@@ -84,7 +97,8 @@
         </a>
         <div class="checkout-product-info">
           <a href="/products/${encodeURIComponent(p.id)}">${escapeHTML(p.nombre)}</a>
-          <span>Ref. ${escapeHTML(p.id.toUpperCase())} · ${item.talla ? `Talla ${escapeHTML(item.talla)}` : 'Talla única / por confirmar'}</span>
+          <span>Ref. ${escapeHTML(p.id.toUpperCase())} · ${item.talla ? `Talla ${escapeHTML(item.talla)}` : 'Talla por confirmar'}</span>
+          ${sizeText({ p, item })}
           <div class="qty-inline">
             <button type="button" data-qty="${i}" data-step="-1" aria-label="Restar una unidad de ${escapeHTML(p.nombre)}">−</button>
             <output aria-label="Cantidad">${item.cant}</output>
@@ -218,7 +232,7 @@
     });
     const result = await response.json().catch(() => ({}));
     if (response.status === 400) {
-      const error = new Error(result.error || 'Revisa los datos del pedido.');
+      const error = new Error(result.errors?.items || result.error || 'Revisa los datos del pedido.');
       error.fields = result.errors;
       error.invalid = true;
       throw error;
@@ -268,6 +282,12 @@
     const lines = getLines();
     if (!lines.length) {
       notify('Primero añade prendas a tu carrito.');
+      return;
+    }
+    const missing = lines.find(sizeProblem);
+    if (missing) {
+      notify(`${missing.p.nombre}: ${sizeProblem(missing)}`);
+      itemsEl.querySelector('.checkout-size-missing a')?.focus();
       return;
     }
     if (!form.reportValidity()) return;

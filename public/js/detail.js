@@ -84,7 +84,9 @@
           return;
         }
         const size = selected ? selected.value : '';
-        const cart = readCart();
+        const cart = readCart().filter(
+          (item) => item.id !== p.id || !p.tallas.length || p.tallas.includes(item.talla),
+        );
         const existing = cart.find((item) => item.id === p.id && item.talla === size);
         if (existing && existing.cant >= 99) {
           notify('El máximo es 99 unidades por referencia.');
