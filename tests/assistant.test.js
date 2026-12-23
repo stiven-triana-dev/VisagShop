@@ -168,6 +168,8 @@ test('las páginas cargan la burbuja con la ruta correcta', async () => {
   const home = await (await fetch(base + '/')).text();
   assert.match(home, /<meta name="visag-assistant" content="\/api\/asistente">/);
   assert.match(home, /\/js\/assistant\.js\?v=/);
+  const script = await (await fetch(base + '/js/assistant.js')).text();
+  assert.match(script, /Guardamos esta conversación hasta 90 días/);
   const panel = await (await fetch(base + '/admin/orders', { headers: adminAuth })).text();
   assert.match(panel, /<meta name="visag-assistant" content="\/admin\/api\/asistente">/);
 });

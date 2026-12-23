@@ -50,7 +50,7 @@ Las capturas son de mi copia local, con datos de demostración y sin datos de cl
 | **Cuentas** | Registro, inicio y cierre de sesión, «recordarme», perfil y cambio de contraseña. |
 | **Recuperar la contraseña** | En «Recuperar acceso» el cliente escribe su correo y recibe un enlace que sirve una sola vez y vence en 30 minutos. Al elegir la contraseña nueva se cierran sus sesiones en todos los dispositivos. |
 | **Panel** | Crear, ver, editar y eliminar productos, con validación de las imágenes. |
-| **Asistente con IA** | La burbuja de chat de [VisagAssist](https://github.com/stiven-triana-dev/VisagAssist) responde sobre productos, tallas y precios, y al cliente con sesión, sobre sus propios pedidos. El servidor de VisagShop firma quién pregunta (JWT HS256), así nadie puede ver pedidos ajenos. |
+| **Asistente con IA** | La burbuja de chat de [VisagAssist](https://github.com/stiven-triana-dev/VisagAssist) responde sobre productos, tallas y precios, y al cliente con sesión, sobre sus propios pedidos. El servidor de VisagShop firma quién pregunta (JWT HS256), así nadie puede ver pedidos ajenos. El chat avisa que la conversación se guarda hasta 90 días y pide no escribir contraseñas ni datos de pago. |
 
 ## Tecnologías y por qué
 

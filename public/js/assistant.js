@@ -185,6 +185,8 @@
       'p',
       { class: 'va-note' },
       'Respuestas generadas con IA: pueden tener errores. Pagos y envíos se confirman por WhatsApp.',
+      el('br'),
+      'Guardamos esta conversación hasta 90 días. No escribas contraseñas ni datos de pago.',
     ),
   );
   const bubble = el(
